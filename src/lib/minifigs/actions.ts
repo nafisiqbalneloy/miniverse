@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { minifigSchema, toRow, type MinifigValues } from "@/lib/validation/minifig";
+import { STATUSES, type MinifigStatus } from "@/lib/types";
 import { PHOTO_BUCKET } from "./photos";
 
 export type ActionResult = { ok: true; id: string } | { ok: false; error: string };
@@ -88,6 +89,22 @@ export async function deleteMinifig(id: string): Promise<ActionResult> {
 
   if (row?.photo_path) await supabase.storage.from(PHOTO_BUCKET).remove([row.photo_path]);
 
+  refresh();
+  return { ok: true, id };
+}
+
+/** Quick status change from the collection page (optimistic on the client). */
+export async function setMinifigStatus(
+  id: string,
+  status: MinifigStatus,
+): Promise<ActionResult> {
+  const { supabase, user } = await requireUser();
+  if (!user) return { ok: false, error: "You need to log in first." };
+  if (!(STATUSES as readonly string[]).includes(status)) {
+    return { ok: false, error: "Unknown status." };
+  }
+  const { error } = await supabase.from("minifigs").update({ status }).eq("id", id);
+  if (error) return { ok: false, error: "Couldn't change the status. Please try again." };
   refresh();
   return { ok: true, id };
 }
