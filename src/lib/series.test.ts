@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { seriesProgress } from "./series";
 import type { Series } from "./types";
 
-const s: Series = { id: "s1", user_id: "u", name: "Space Patrol", total_count: 12, year: 2019, created_at: "" };
+const s: Series = { id: "s1", user_id: "u", name: "Space Patrol", total_count: 12, year: 2019, is_public: false, created_at: "" };
 const fig = (name: string, status: "owned" | "wishlist" | "duplicate", series_id: string | null = "s1") => ({
   id: name + status,
   name,

@@ -28,6 +28,8 @@ export const minifigSchema = z.object({
     .max(99999999.99, "That price is too large")
     .nullable(),
   notes: z.string().trim().max(2000, "Use 2000 characters or fewer"),
+  rating: z.number().int().min(1).max(5).nullable(),
+  review: z.string().trim().max(500, "Use 500 characters or fewer"),
   photo_path: z.string().max(300).nullable(),
 });
 
@@ -42,6 +44,8 @@ export const EMPTY_MINIFIG: MinifigValues = {
   condition: "loose",
   price_paid: null,
   notes: "",
+  rating: null,
+  review: "",
   photo_path: null,
 };
 
@@ -56,6 +60,8 @@ export function toRow(values: MinifigValues) {
     condition: values.condition,
     price_paid: values.price_paid === null ? null : Math.round(values.price_paid * 100) / 100,
     notes: values.notes || null,
+    rating: values.rating,
+    review: values.review || null,
     photo_path: values.photo_path,
   };
 }

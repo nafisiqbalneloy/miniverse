@@ -10,13 +10,15 @@ const row: ExportRow = {
   condition: "sealed",
   price_paid: 5.99,
   notes: "line one\nline two",
+  rating: 4,
+  review: "Great print",
   created_at: "2026-01-01T00:00:00Z",
 };
 
 describe("toCsv", () => {
   it("writes a header and quotes commas, quotes and newlines", () => {
     const lines = toCsv([row]).split("\r\n");
-    expect(lines[0]).toBe("name,series,theme,year,status,condition,price_paid,notes,added_at");
+    expect(lines[0]).toBe("name,series,theme,year,status,condition,price_paid,notes,rating,review,added_at");
     expect(toCsv([row])).toContain('"Captain ""Vega"", Jr."');
     expect(toCsv([row])).toContain('"line one\nline two"');
   });

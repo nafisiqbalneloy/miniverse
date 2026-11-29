@@ -3,6 +3,7 @@ export const PROTECTED_PREFIXES = [
   "/dashboard",
   "/collection",
   "/series",
+  "/explore",
   "/settings",
 ];
 

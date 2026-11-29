@@ -9,6 +9,8 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { setSeriesPublic } from "@/lib/social-actions";
 import { createSeries, deleteSeries, updateSeries } from "@/lib/series-actions";
 import { cn } from "@/lib/utils";
 import type { SeriesProgress } from "@/lib/series";
@@ -20,6 +22,28 @@ const toNumberOrNull = (v: unknown) => {
   const t = String(v).trim();
   return t === "" ? null : Number(t);
 };
+
+function ShareToggle({ id, initial }: { id: string; initial: boolean }) {
+  const [on, setOn] = useState(initial);
+  async function change(next: boolean) {
+    setOn(next);
+    const r = await setSeriesPublic(id, next);
+    if (!r.ok) {
+      setOn(!next);
+      toast.error(r.error);
+    } else {
+      toast.success(next ? "Series shown on your public profile." : "Series hidden from your public profile.");
+    }
+  }
+  return (
+    <div className="mt-4 flex items-center justify-between gap-3 border-t pt-3">
+      <Label htmlFor={`share-${id}`} className="text-xs text-muted-foreground">
+        Show on my public profile
+      </Label>
+      <Switch id={`share-${id}`} checked={on} onCheckedChange={change} />
+    </div>
+  );
+}
 
 function SeriesForm({
   id,
@@ -181,6 +205,7 @@ export function SeriesManager({ items }: { items: SeriesProgress[] }) {
                   </>
                 )}
               </div>
+              <ShareToggle id={p.series.id} initial={p.series.is_public} />
             </li>
           ),
         )}
