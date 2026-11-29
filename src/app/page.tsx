@@ -1,69 +1,104 @@
-import Image from "next/image";
+import { Plus, Search } from "lucide-react";
+import { Logo } from "@/components/brand/logo";
+import { PixelMascot } from "@/components/brand/pixel-mascot";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
 
+const swatches = [
+  ["background", "bg-background"],
+  ["card", "bg-card"],
+  ["muted", "bg-muted"],
+  ["border", "bg-border"],
+  ["accent", "bg-primary"],
+  ["success", "bg-success"],
+  ["danger", "bg-destructive"],
+];
+
+/** Temporary design-system preview. Replaced by the landing page in step 12. */
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+    <div className="flex-1">
+      <header className="flex h-14 items-center justify-between border-b px-6">
+        <Logo />
+        <ThemeToggle />
+      </header>
+
+      <main className="bg-dots">
+        <div className="mx-auto grid max-w-5xl gap-12 px-6 py-16 md:grid-cols-[1fr_auto] md:items-center">
+          <div>
+            <p className="font-mono text-xs uppercase tracking-widest text-brand-text">
+              Design system preview
+            </p>
+            <h1 className="mt-4 max-w-xl font-pixel text-5xl leading-[1.05] tracking-tight">
+              Know exactly which figures you&apos;re missing.
+            </h1>
+            <p className="mt-5 max-w-md text-base text-muted-foreground">
+              Placeholder copy. This page only shows the tokens, fonts and
+              components the rest of MiniVerse is built from.
+            </p>
+            <div className="mt-8 flex gap-3">
+              <Button>
+                <Plus className="size-4" /> Add figure
+              </Button>
+              <Button variant="outline">View demo</Button>
+            </div>
+          </div>
+          <PixelMascot size={168} title="MiniVerse mascot" />
         </div>
       </main>
+
+      <section className="mx-auto grid max-w-5xl gap-10 px-6 py-14 md:grid-cols-2">
+        <div>
+          <h2 className="text-sm font-medium">Colour</h2>
+          <div className="mt-4 grid grid-cols-4 gap-3">
+            {swatches.map(([name, cls]) => (
+              <div key={name}>
+                <div className={`h-12 rounded-md border ${cls}`} />
+                <p className="mt-1.5 text-xs text-muted-foreground">{name}</p>
+              </div>
+            ))}
+          </div>
+
+          <h2 className="mt-10 text-sm font-medium">Type</h2>
+          <div className="mt-4 space-y-2">
+            <p className="font-pixel text-3xl">Pixelify Sans — 24 / 31</p>
+            <p className="text-sm">Geist Sans — the interface and tables</p>
+            <p className="font-mono text-sm">Geist Mono — $184.50 · 2019</p>
+          </div>
+        </div>
+
+        <div className="space-y-8">
+          <div className="notch p-5">
+            <p className="text-xs text-muted-foreground">Total owned</p>
+            <p className="mt-1 font-pixel text-4xl">128</p>
+            <p className="mt-1 font-mono text-xs text-muted-foreground">
+              9 / 12 in Series 24
+            </p>
+          </div>
+
+          <div className="space-y-3">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+              <Input className="pl-9" placeholder="Search figures…" />
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Badge>Owned</Badge>
+              <Badge variant="outline">Wishlist</Badge>
+              <Badge variant="secondary">Duplicate for trade</Badge>
+            </div>
+            <div className="flex gap-3">
+              <Skeleton className="size-12" />
+              <div className="flex-1 space-y-2 pt-1">
+                <Skeleton className="h-3 w-2/3" />
+                <Skeleton className="h-3 w-1/3" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

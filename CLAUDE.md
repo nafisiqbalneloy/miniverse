@@ -32,7 +32,7 @@ Camera/upload button that identifies a minifig with an AI model. Keep a `src/lib
 
 ## Build plan and status
 - [x] 1. Scaffold (done, committed)
-- [ ] 2. Design system tokens, fonts, pixel logo, theme toggle
+- [x] 2. Design system tokens, fonts, pixel logo, theme toggle (done; home page is a temporary style preview)
 - [ ] 3. Supabase SQL: tables, RLS, storage bucket, demo seed
 - [ ] 4. Auth
 - [ ] 5. Minifig data layer, add/edit form, photo upload
