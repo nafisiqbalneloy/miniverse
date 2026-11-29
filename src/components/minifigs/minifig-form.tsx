@@ -27,7 +27,13 @@ import { PhotoField } from "./photo-field";
 const NO_SERIES = "none";
 
 /** Number inputs: empty becomes null; typed text becomes a number (NaN fails validation). */
-const toNumberOrNull = (v: string) => (v.trim() === "" ? null : Number(v));
+const toNumberOrNull = (v: unknown) => {
+  // Also called with the default value (null or a number), not just typed text.
+  if (v === null || v === undefined) return null;
+  if (typeof v === "number") return v;
+  const text = String(v).trim();
+  return text === "" ? null : Number(text);
+};
 
 interface Props {
   userId: string;
