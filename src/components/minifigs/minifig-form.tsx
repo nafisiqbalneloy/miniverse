@@ -176,6 +176,9 @@ export function MinifigForm({ userId, series, defaultValues, figureId, photoUrl 
             {...register("theme")}
           />
           <FieldError id="theme-error" message={errors.theme?.message} />
+          <p className="text-xs text-muted-foreground">
+            The kind of figure it is, like Space, Castle or Pirates. Optional.
+          </p>
         </div>
       </div>
 
