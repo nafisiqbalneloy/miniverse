@@ -132,8 +132,7 @@ export function MinifigForm({ userId, series, defaultValues, figureId, photoUrl 
         <FieldError id="name-error" message={errors.name?.message} />
       </div>
 
-      <div className={cn("grid gap-4", series.length > 0 && "sm:grid-cols-2")}>
-        {series.length > 0 && (
+      <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
           <Label htmlFor="series_id">Series</Label>
           <Controller
@@ -158,8 +157,16 @@ export function MinifigForm({ userId, series, defaultValues, figureId, photoUrl 
               </Select>
             )}
           />
+          {series.length === 0 && (
+            <p className="text-xs text-muted-foreground">
+              No series yet.{" "}
+              <Link href="/series" className="text-brand-text underline-offset-4 hover:underline">
+                Create one
+              </Link>{" "}
+              to group your figures.
+            </p>
+          )}
         </div>
-        )}
 
         <div className="space-y-1.5">
           <Label htmlFor="theme">Theme</Label>
