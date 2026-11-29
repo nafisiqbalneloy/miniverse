@@ -29,13 +29,10 @@ export default function Home() {
           <div className="mx-auto grid max-w-6xl items-center gap-14 px-6 py-16 md:grid-cols-[1.05fr_1fr] md:py-24">
             <div>
               <h1 className="anim-rise font-pixel text-5xl leading-[1.04] tracking-tight sm:text-6xl">
-                Collect them all. Know what&apos;s <span className="text-primary">missing.</span>
+                Every figure you own. Every one you <span className="text-primary">want.</span>
               </h1>
               <p className="anim-rise mt-6 max-w-lg text-lg text-muted-foreground" style={{ animationDelay: "100ms" }}>
-                A tracker for your Marvel, DC and every other minifigure. Add the figures you have, say how many
-                are in the set, and MiniVerse tells you how many you have collected, like{" "}
-                <strong className="font-medium text-foreground">9 of 12</strong>.
-              </p>
+                A simple tracker for your Marvel, DC and every other minifigure. Add what you own, note what you paid, and keep a wishlist of the ones you are still hunting.</p>
               <div className="anim-rise mt-8 flex flex-wrap gap-3" style={{ animationDelay: "200ms" }}>
                 <Link href="/signup" className={cn(buttonVariants({ size: "lg" }), "h-11 px-5 text-base")}>
                   Start your collection
@@ -56,7 +53,7 @@ export default function Home() {
               Try it
             </h2>
             <p className="reveal mt-3 mb-8 max-w-xl text-muted-foreground">
-              Click a status to change it and watch the count update. Nothing here is saved.
+              Click a status to change it. Nothing here is saved.
             </p>
             <div className="reveal">
               <DemoTable />

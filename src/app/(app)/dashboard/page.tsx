@@ -7,9 +7,7 @@ import { StatusBadge } from "@/components/minifigs/status-badge";
 import { buttonVariants } from "@/components/ui/button";
 import { dashboardStats } from "@/lib/dashboard";
 import { listMinifigs, type MinifigWithPhoto } from "@/lib/minifigs/queries";
-import { seriesProgress } from "@/lib/series";
 import { createClient } from "@/lib/supabase/server";
-import type { Series } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Dashboard" };
@@ -98,13 +96,17 @@ function FigureList({
 
 export default async function DashboardPage() {
   const supabase = await createClient();
-  const [{ data: profile }, figures, { data: seriesRows }] = await Promise.all([
+  const [{ data: profile }, figures] = await Promise.all([
     supabase.from("profiles").select("display_name").single(),
     listMinifigs(),
-    supabase.from("series").select("*").order("name"),
   ]);
   const stats = dashboardStats(figures);
-  const sets = seriesProgress((seriesRows ?? []) as Series[], figures);
+  const themeCounts = new Map<string, number>();
+  for (const f of figures.filter((f) => f.status !== "wishlist")) {
+    const key = f.theme?.trim() || "No theme";
+    themeCounts.set(key, (themeCounts.get(key) ?? 0) + 1);
+  }
+  const themes = [...themeCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6);
 
   return (
     <div className="mx-auto max-w-5xl space-y-10">
@@ -144,30 +146,20 @@ export default async function DashboardPage() {
             <Stat label="Total spent" value={money(stats.totalSpent)} hint="on figures you hold" icon={Wallet} tone="bg-muted text-foreground" mono delay={210} />
           </div>
 
-          {sets.length > 0 && (
+          {themes.length > 0 && (
             <section>
-              <div className="mb-3 flex items-baseline justify-between">
-                <h2 className="font-pixel text-xl">Your sets</h2>
-                <Link href="/series" className="text-xs text-brand-text underline-offset-4 hover:underline">
-                  See all
-                </Link>
-              </div>
-              <ul className="grid gap-3 sm:grid-cols-2">
-                {sets.slice(0, 4).map((p) => (
-                  <li key={p.series.id} className="rounded-[10px] border bg-card p-4">
-                    <div className="flex items-baseline justify-between gap-3">
-                      <p className="truncate font-medium">{p.series.name}</p>
-                      <p className="shrink-0 text-sm">
-                        <span className="font-pixel text-xl">{p.owned}</span>
-                        <span className="text-muted-foreground"> of {p.total} collected</span>
-                      </p>
-                    </div>
-                    <div className="mt-3 h-2 overflow-hidden rounded-full bg-muted">
+              <h2 className="mb-3 font-pixel text-xl">By theme</h2>
+              <ul className="space-y-2.5 rounded-[10px] border bg-card p-4">
+                {themes.map(([name, count]) => (
+                  <li key={name} className="flex items-center gap-3 text-sm">
+                    <span className="w-32 shrink-0 truncate font-medium">{name}</span>
+                    <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-muted">
                       <div
-                        className={cn("h-full rounded-full transition-[width] duration-150", p.complete ? "bg-success" : "bg-primary")}
-                        style={{ width: `${p.percent}%` }}
+                        className="h-full rounded-full bg-primary transition-[width] duration-150"
+                        style={{ width: `${(count / themes[0][1]) * 100}%` }}
                       />
                     </div>
+                    <span className="w-8 text-right font-mono text-xs">{count}</span>
                   </li>
                 ))}
               </ul>

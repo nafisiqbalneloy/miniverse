@@ -14,28 +14,15 @@ const SHELVES: { label: string; seriesName: string; heroes: Hero[] }[] = [
 function Shelf({ index }: { index: number }) {
   const shelf = SHELVES[index];
   const series = DEMO_SERIES.find((s) => s.name === shelf.seriesName)!;
-  const owned = shelf.heroes.length;
   const wanted = series.figures.filter((f) => f[1] === "wishlist").map((f) => f[0]);
-  const empty = series.total - owned;
 
   return (
     <div>
       <div className="flex items-end justify-between gap-4">
         <p className="font-pixel text-5xl leading-none">
-          <span className="count-num anim-count" /> <span className="text-2xl text-muted-foreground">of {series.total}</span>
+          <span className="count-num anim-count" />
         </p>
-        <p className="pb-1 text-sm text-muted-foreground">figures collected</p>
-      </div>
-
-      <div
-        className="mt-4 h-2.5 overflow-hidden rounded-full bg-muted"
-        role="progressbar"
-        aria-label={`${shelf.label} collection progress`}
-        aria-valuenow={Math.round((owned / series.total) * 100)}
-        aria-valuemin={0}
-        aria-valuemax={100}
-      >
-        <div className="anim-fill h-full rounded-full bg-primary" style={{ ["--to" as string]: `${(owned / series.total) * 100}%` }} />
+        <p className="pb-1 text-sm text-muted-foreground">figures in your {shelf.label} collection</p>
       </div>
 
       <ul className="mt-5 grid grid-cols-6 gap-2 sm:gap-2.5" aria-label={`${shelf.label} figures`}>
@@ -49,10 +36,11 @@ function Shelf({ index }: { index: number }) {
             <PixelSprite spec={h.spec} />
           </li>
         ))}
-        {Array.from({ length: empty }).map((_, i) => (
+        {wanted.map((name) => (
           <li
-            key={`empty-${i}`}
-            aria-label="Not collected yet"
+            key={name}
+            title={`${name} (wishlist)`}
+            aria-label={`${name}, on your wishlist`}
             className="loop-slot flex aspect-square items-center justify-center rounded-md border border-dashed font-pixel text-xl text-muted-foreground"
           >
             ?
@@ -61,7 +49,7 @@ function Shelf({ index }: { index: number }) {
       </ul>
 
       <p className="mt-5 border-t pt-4 text-sm">
-        <span className="text-muted-foreground">Still looking for: </span>
+        <span className="text-muted-foreground">Wishlist (the dashed boxes): </span>
         {wanted.join(", ")}
       </p>
     </div>
