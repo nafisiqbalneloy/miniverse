@@ -5,5 +5,6 @@ export default defineConfig({
   resolve: {
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },
-  test: { include: ["src/**/*.test.ts"] },
+  // vmThreads: the default pool crashes on this Node version (v25) with "reading 'config'".
+  test: { include: ["src/**/*.test.ts"], pool: "vmThreads" },
 });
