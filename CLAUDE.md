@@ -38,7 +38,7 @@ Camera/upload button that identifies a minifig with an AI model. Keep a `src/lib
   - Series "missing figures" = the series' wishlist figures by name, plus (total_count - owned - wishlist) unnamed slots.
   - Demo data lives in src/lib/demo-data.ts; `npm run seed` loads it (needs service role key + DEMO_PASSWORD in .env.local).
   - Supabase project `miniverse` (ref fnzvunziejarkqpkzdjv, Tokyo, Free) is created; schema.sql has been run successfully; "Confirm email" is OFF for testing (turn ON before launch); URL + publishable key are in .env.local. Google sign-in not configured yet. New projects don't auto-grant API access to tables, so schema.sql has explicit grants.
-- [ ] 4. Auth
+- [x] 4. Auth (email sign up/log in/log out verified end-to-end against the real Supabase project; Google button is wired but Google provider is NOT configured yet; Next 16 uses src/proxy.ts instead of middleware; a throwaway test user claude-test@miniverse-test.dev exists in Supabase Auth and can be deleted)
 - [ ] 5. Minifig data layer, add/edit form, photo upload
 - [ ] 6. Collection page
 - [ ] 7. Series page + tests

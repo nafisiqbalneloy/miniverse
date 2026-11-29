@@ -1,9 +1,10 @@
 import { Plus, Search } from "lucide-react";
+import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
 import { PixelMascot } from "@/components/brand/pixel-mascot";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -23,7 +24,15 @@ export default function Home() {
     <div className="flex-1">
       <header className="flex h-14 items-center justify-between border-b px-6">
         <Logo />
-        <ThemeToggle />
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
+          <Link href="/login" className={buttonVariants({ variant: "ghost", size: "sm" })}>
+            Log in
+          </Link>
+          <Link href="/signup" className={buttonVariants({ size: "sm" })}>
+            Sign up
+          </Link>
+        </div>
       </header>
 
       <main className="bg-dots">
