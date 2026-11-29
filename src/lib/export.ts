@@ -2,7 +2,7 @@ import type { Minifig } from "@/lib/types";
 
 export type ExportRow = Pick<
   Minifig,
-  "name" | "theme" | "year" | "status" | "condition" | "price_paid" | "notes" | "created_at"
+  "name" | "theme" | "year" | "status" | "condition" | "price_paid" | "notes" | "rating" | "review" | "created_at"
 > & { series: string | null };
 
 const COLUMNS: { key: keyof ExportRow; header: string }[] = [
@@ -14,6 +14,8 @@ const COLUMNS: { key: keyof ExportRow; header: string }[] = [
   { key: "condition", header: "condition" },
   { key: "price_paid", header: "price_paid" },
   { key: "notes", header: "notes" },
+  { key: "rating", header: "rating" },
+  { key: "review", header: "review" },
   { key: "created_at", header: "added_at" },
 ];
 

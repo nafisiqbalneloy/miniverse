@@ -41,6 +41,7 @@ import {
 } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { PixelPlaceholder } from "./pixel-placeholder";
+import { Stars } from "./star-rating";
 import { StatusBadge } from "./status-badge";
 
 const PER_PAGE = 12;
@@ -220,6 +221,7 @@ export function CollectionView({
                   </p>
                   <div className="flex items-center justify-between text-xs">
                     <StatusBadge status={f.status} />
+                    <Stars value={f.rating} />
                     <span className="font-mono">{money(f.price_paid)}</span>
                   </div>
                 </div>

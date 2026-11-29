@@ -28,6 +28,10 @@ export interface Minifig {
   condition: MinifigCondition;
   price_paid: number | null;
   notes: string | null;
+  /** 1 to 5, shown on your public profile */
+  rating: number | null;
+  /** short public review (notes stay private) */
+  review: string | null;
   photo_path: string | null;
   created_at: string;
   updated_at: string;
@@ -40,6 +44,7 @@ export interface Series {
   name: string;
   total_count: number;
   year: number | null;
+  is_public: boolean;
   created_at: string;
 }
 

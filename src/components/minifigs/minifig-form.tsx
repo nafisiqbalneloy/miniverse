@@ -23,6 +23,7 @@ import { CONDITION_LABELS, CONDITIONS, STATUS_LABELS, STATUSES } from "@/lib/typ
 import { cn } from "@/lib/utils";
 import { minifigSchema, type MinifigValues } from "@/lib/validation/minifig";
 import { PhotoField } from "./photo-field";
+import { StarInput } from "./star-rating";
 
 const NO_SERIES = "none";
 
@@ -266,12 +267,37 @@ export function MinifigForm({ userId, series, defaultValues, figureId, photoUrl 
         </div>
       </div>
 
+      <div className="space-y-3 rounded-[10px] border p-4">
+        <div>
+          <p className="text-sm font-medium">Rating and review</p>
+          <p className="text-xs text-muted-foreground">
+            Shown on your public profile if you turn it on in Settings. Optional.
+          </p>
+        </div>
+        <Controller
+          control={control}
+          name="rating"
+          render={({ field }) => <StarInput value={field.value} onChange={field.onChange} />}
+        />
+        <div className="space-y-1.5">
+          <Label htmlFor="review">Review</Label>
+          <Textarea
+            id="review"
+            rows={3}
+            placeholder="What makes this one special?"
+            aria-invalid={Boolean(errors.review)}
+            {...register("review")}
+          />
+          <FieldError id="review-error" message={errors.review?.message} />
+        </div>
+      </div>
+
       <div className="space-y-1.5">
-        <Label htmlFor="notes">Notes</Label>
+        <Label htmlFor="notes">Private notes</Label>
         <Textarea
           id="notes"
           rows={4}
-          placeholder="Where you found it, what is missing, trade interest"
+          placeholder="Where you found it, trade interest. Only you can see this."
           aria-invalid={Boolean(errors.notes)}
           aria-describedby={errors.notes ? "notes-error" : undefined}
           {...register("notes")}

@@ -130,27 +130,75 @@ create policy "minifigs: own rows" on public.minifigs for all to authenticated
     ))
   );
 
--- ---------- Public profile (read-only, safe columns only) -----------
--- Visitors (not signed in) never read the tables directly. They call these
--- two functions, which only return data when the owner turned sharing on,
--- and never return price or notes.
+-- ---------- Social features: ratings, reviews, public series, follows -----
 
-create or replace function public.get_public_profile(p_username text)
-returns table (username text, display_name text, bio text)
+alter table public.minifigs add column if not exists rating smallint check (rating between 1 and 5);
+alter table public.minifigs add column if not exists review text check (char_length(review) <= 500);
+alter table public.series   add column if not exists is_public boolean not null default false;
+
+create table if not exists public.follows (
+  follower_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  followee_id uuid not null references auth.users (id) on delete cascade,
+  created_at  timestamptz not null default now(),
+  primary key (follower_id, followee_id),
+  check (follower_id <> followee_id)
+);
+create index if not exists follows_followee_idx on public.follows (followee_id);
+
+grant select, insert, delete on public.follows to authenticated;
+alter table public.follows enable row level security;
+
+drop policy if exists "follows: read own"       on public.follows;
+drop policy if exists "follows: follow as self" on public.follows;
+drop policy if exists "follows: unfollow own"   on public.follows;
+create policy "follows: read own" on public.follows for select to authenticated
+  using (follower_id = (select auth.uid()));
+-- you can only follow people who made their profile public
+create policy "follows: follow as self" on public.follows for insert to authenticated
+  with check (
+    follower_id = (select auth.uid())
+    and exists (select 1 from public.profiles p where p.id = followee_id and p.is_public)
+  );
+create policy "follows: unfollow own" on public.follows for delete to authenticated
+  using (follower_id = (select auth.uid()));
+
+-- ---------- Public profile (read-only, safe columns only) -----------
+-- Visitors never read the tables directly. They call these functions, which
+-- only return data when the owner turned sharing on, and never return price
+-- or private notes. (Dropped first because their return shape changed.)
+
+drop function if exists public.get_public_profile(text);
+drop function if exists public.get_public_figures(text);
+drop function if exists public.get_public_series(text);
+drop function if exists public.get_public_series_figures(text, uuid);
+drop function if exists public.list_public_profiles(text, int);
+drop function if exists public.get_feed(int);
+
+create function public.get_public_profile(p_username text)
+returns table (
+  id uuid, username text, display_name text, bio text,
+  figure_count bigint, follower_count bigint, following_count bigint, is_following boolean
+)
 language sql stable security definer set search_path = public as $$
-  select p.username, p.display_name, p.bio
+  select p.id, p.username, p.display_name, p.bio,
+    (select count(*) from public.minifigs m where m.user_id = p.id and m.status <> 'wishlist'),
+    (select count(*) from public.follows f where f.followee_id = p.id),
+    (select count(*) from public.follows f where f.follower_id = p.id),
+    exists (select 1 from public.follows f
+            where f.follower_id = (select auth.uid()) and f.followee_id = p.id)
   from public.profiles p
   where p.username = lower(p_username) and p.is_public;
 $$;
 
-create or replace function public.get_public_figures(p_username text)
+create function public.get_public_figures(p_username text)
 returns table (
-  id uuid, name text, series_name text, year int,
+  id uuid, name text, series_id uuid, series_name text, year int,
   status public.minifig_status, condition public.minifig_condition,
-  photo_path text, created_at timestamptz
+  rating smallint, review text, photo_path text, created_at timestamptz
 )
 language sql stable security definer set search_path = public as $$
-  select m.id, m.name, s.name, m.year, m.status, m.condition, m.photo_path, m.created_at
+  select m.id, m.name, m.series_id, s.name, m.year, m.status, m.condition,
+         m.rating, m.review, m.photo_path, m.created_at
   from public.minifigs m
   join public.profiles p on p.id = m.user_id
   left join public.series s on s.id = m.series_id
@@ -158,8 +206,77 @@ language sql stable security definer set search_path = public as $$
   order by m.created_at desc;
 $$;
 
-grant execute on function public.get_public_profile(text) to anon, authenticated;
-grant execute on function public.get_public_figures(text) to anon, authenticated;
+create function public.get_public_series(p_username text)
+returns table (id uuid, name text, total_count int, year int, owned_count bigint)
+language sql stable security definer set search_path = public as $$
+  select s.id, s.name, s.total_count, s.year,
+    (select count(distinct lower(m.name)) from public.minifigs m
+     where m.series_id = s.id and m.status = 'owned')
+  from public.series s
+  join public.profiles p on p.id = s.user_id
+  where p.username = lower(p_username) and p.is_public and s.is_public
+  order by s.name;
+$$;
+
+create function public.get_public_series_figures(p_username text, p_series_id uuid)
+returns table (
+  id uuid, name text, series_id uuid, series_name text, year int,
+  status public.minifig_status, condition public.minifig_condition,
+  rating smallint, review text, photo_path text, created_at timestamptz
+)
+language sql stable security definer set search_path = public as $$
+  select m.id, m.name, m.series_id, s.name, m.year, m.status, m.condition,
+         m.rating, m.review, m.photo_path, m.created_at
+  from public.minifigs m
+  join public.series s on s.id = m.series_id
+  join public.profiles p on p.id = m.user_id
+  where p.username = lower(p_username) and p.is_public and s.is_public
+    and s.id = p_series_id
+  order by m.name;
+$$;
+
+create function public.list_public_profiles(p_query text default '', p_limit int default 30)
+returns table (
+  username text, display_name text, bio text, figure_count bigint, follower_count bigint
+)
+language sql stable security definer set search_path = public as $$
+  select p.username, p.display_name, p.bio,
+    (select count(*) from public.minifigs m where m.user_id = p.id and m.status <> 'wishlist'),
+    (select count(*) from public.follows f where f.followee_id = p.id)
+  from public.profiles p
+  where p.is_public
+    and (coalesce(p_query, '') = ''
+         or p.username ilike '%' || p_query || '%'
+         or p.display_name ilike '%' || p_query || '%')
+  order by 5 desc, 4 desc, p.username
+  limit least(greatest(p_limit, 1), 60);
+$$;
+
+-- Recent figures from the people you follow (signed-in users only)
+create function public.get_feed(p_limit int default 30)
+returns table (
+  id uuid, name text, username text, display_name text,
+  status public.minifig_status, rating smallint, review text,
+  photo_path text, created_at timestamptz
+)
+language sql stable security definer set search_path = public as $$
+  select m.id, m.name, p.username, p.display_name, m.status, m.rating, m.review,
+         m.photo_path, m.created_at
+  from public.minifigs m
+  join public.profiles p on p.id = m.user_id and p.is_public
+  join public.follows f on f.followee_id = m.user_id
+                       and f.follower_id = (select auth.uid())
+  order by m.created_at desc
+  limit least(greatest(p_limit, 1), 50);
+$$;
+
+grant execute on function public.get_public_profile(text)            to anon, authenticated;
+grant execute on function public.get_public_figures(text)            to anon, authenticated;
+grant execute on function public.get_public_series(text)             to anon, authenticated;
+grant execute on function public.get_public_series_figures(text, uuid) to anon, authenticated;
+grant execute on function public.list_public_profiles(text, int)     to anon, authenticated;
+revoke execute on function public.get_feed(int) from public, anon;
+grant execute on function public.get_feed(int)                       to authenticated;
 
 -- ---------- Photo storage -------------------------------------------
 -- Private bucket. Files live at  <user id>/<file name>.

@@ -50,3 +50,6 @@ Camera/upload button that identifies a minifig with an AI model. Keep a `src/lib
 - [~] 13. README written (done). Remaining with the owner: push to GitHub, Vercel deploy, Supabase redirect URLs, Google provider, turn Confirm email ON
 
 Commit trailer: `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`
+
+## Social layer (added after step 13)
+Owner wants a "Letterboxd for minifigs": rating (1-5) + public review per figure, series that can be made public, follow other collectors, /explore (collector search + feed of people you follow), /u/username and /u/username/series/id. Requires the updated supabase/schema.sql to be re-run in the SQL Editor (adds minifigs.rating/review, series.is_public, follows table, and public functions get_public_profile/figures/series/series_figures, list_public_profiles, get_feed). Price and private notes are never returned by public functions.

@@ -25,6 +25,8 @@ export default async function EditMinifigPage({ params }: { params: Promise<{ id
     condition: figure.condition,
     price_paid: figure.price_paid === null ? null : Number(figure.price_paid),
     notes: figure.notes ?? "",
+    rating: figure.rating,
+    review: figure.review ?? "",
     photo_path: figure.photo_path,
   };
 

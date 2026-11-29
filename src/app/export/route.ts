@@ -9,7 +9,7 @@ export async function GET(request: Request) {
 
   const { data, error } = await supabase
     .from("minifigs")
-    .select("name, theme, year, status, condition, price_paid, notes, created_at, series(name)")
+    .select("name, theme, year, status, condition, price_paid, notes, rating, review, created_at, series(name)")
     .order("created_at", { ascending: false });
   if (error) return new Response("Couldn't load your data.", { status: 500 });
 
