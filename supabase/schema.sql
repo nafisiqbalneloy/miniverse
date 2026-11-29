@@ -92,6 +92,14 @@ create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
 
+-- ---------- API access ----------------------------------------------
+-- New Supabase projects don't expose new tables to the API automatically,
+-- so we grant it explicitly. Row-level security below still limits every
+-- user to their own rows.
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on public.series, public.minifigs to authenticated;
+grant select, update on public.profiles to authenticated;
+
 -- ---------- Row-level security --------------------------------------
 -- Every table is locked down: a signed-in user can only touch their own rows.
 

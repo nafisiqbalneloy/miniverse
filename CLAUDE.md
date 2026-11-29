@@ -37,6 +37,7 @@ Camera/upload button that identifies a minifig with an AI model. Keep a `src/lib
   - supabase/schema.sql is pasted into the Supabase SQL Editor. Tables: profiles, series, minifigs. Public profile data is served only via the security-definer functions get_public_profile / get_public_figures (no price or notes). Photos: private bucket `minifig-photos`, path `<user id>/<file>`.
   - Series "missing figures" = the series' wishlist figures by name, plus (total_count - owned - wishlist) unnamed slots.
   - Demo data lives in src/lib/demo-data.ts; `npm run seed` loads it (needs service role key + DEMO_PASSWORD in .env.local).
+  - Supabase project `miniverse` (ref fnzvunziejarkqpkzdjv, Tokyo, Free) is created; schema.sql has been run successfully; "Confirm email" is OFF for testing (turn ON before launch); URL + publishable key are in .env.local. Google sign-in not configured yet. New projects don't auto-grant API access to tables, so schema.sql has explicit grants.
 - [ ] 4. Auth
 - [ ] 5. Minifig data layer, add/edit form, photo upload
 - [ ] 6. Collection page
