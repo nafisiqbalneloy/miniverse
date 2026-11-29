@@ -132,7 +132,8 @@ export function MinifigForm({ userId, series, defaultValues, figureId, photoUrl 
         <FieldError id="name-error" message={errors.name?.message} />
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className={cn("grid gap-4", series.length > 0 && "sm:grid-cols-2")}>
+        {series.length > 0 && (
         <div className="space-y-1.5">
           <Label htmlFor="series_id">Series</Label>
           <Controller
@@ -157,19 +158,15 @@ export function MinifigForm({ userId, series, defaultValues, figureId, photoUrl 
               </Select>
             )}
           />
-          {series.length === 0 && (
-            <p className="text-xs text-muted-foreground">
-              You haven&apos;t added a series yet. You can attach figures to one later.
-            </p>
-          )}
         </div>
+        )}
 
         <div className="space-y-1.5">
           <Label htmlFor="theme">Theme</Label>
           <Input
             id="theme"
             autoComplete="off"
-            placeholder="Space"
+            placeholder="Marvel"
             aria-invalid={Boolean(errors.theme)}
             aria-describedby={errors.theme ? "theme-error" : undefined}
             className="h-10"
@@ -177,7 +174,7 @@ export function MinifigForm({ userId, series, defaultValues, figureId, photoUrl 
           />
           <FieldError id="theme-error" message={errors.theme?.message} />
           <p className="text-xs text-muted-foreground">
-            The kind of figure it is, like Space, Castle or Pirates. Optional.
+            The kind of figure it is, like Marvel, DC or Star Wars. Optional.
           </p>
         </div>
       </div>

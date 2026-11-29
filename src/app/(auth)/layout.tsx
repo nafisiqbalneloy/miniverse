@@ -18,11 +18,8 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       <aside className="bg-dots hero-glow hidden border-l lg:flex lg:flex-col lg:justify-end lg:p-12">
         <div className="notch anim-rise max-w-sm p-5">
           <p className="font-pixel text-4xl leading-none">
-            9 <span className="text-xl text-muted-foreground">of 12 collected</span>
+            9 <span className="text-xl text-muted-foreground">figures owned</span>
           </p>
-          <div className="mt-4 h-2.5 w-full overflow-hidden rounded-full bg-muted">
-            <div className="h-full w-3/4 rounded-full bg-primary" />
-          </div>
           <ul className="mt-5 grid grid-cols-9 gap-1.5" aria-hidden>
             {row.map((h, i) => (
               <li
@@ -35,7 +32,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             ))}
           </ul>
           <p className="mt-4 text-sm text-muted-foreground">
-            Track every figure. See exactly what is missing.
+            Every figure you own. Every one you want.
           </p>
         </div>
       </aside>

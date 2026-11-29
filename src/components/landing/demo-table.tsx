@@ -1,6 +1,5 @@
 "use client";
 
-import { PartyPopper } from "lucide-react";
 import { useMemo, useState } from "react";
 import { PixelPlaceholder } from "@/components/minifigs/pixel-placeholder";
 import { StatusBadge } from "@/components/minifigs/status-badge";
@@ -32,8 +31,7 @@ export function DemoTable() {
     () => new Set(rows.filter((r) => r.status === "owned").map((r) => r.name)).size,
     [rows],
   );
-  const percent = Math.min(100, (owned / series.total) * 100);
-  const complete = owned >= series.total;
+  const wanted = rows.filter((r) => r.status === "wishlist").length;
 
   return (
     <div className="notch p-0">
@@ -55,28 +53,15 @@ export function DemoTable() {
         ))}
       </div>
 
-      <div className="flex items-center gap-4 border-b bg-muted/40 p-4">
-        <span className="font-pixel text-3xl leading-none">
-          {owned} <span className="text-lg text-muted-foreground">of {series.total} collected</span>
-        </span>
-        <div
-          role="progressbar"
-          aria-label="Collection progress"
-          aria-valuenow={Math.round(percent)}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          className="hidden h-2.5 flex-1 overflow-hidden rounded-full bg-muted sm:block"
-        >
-          <div
-            className={cn("h-full rounded-full transition-[width] duration-150", complete ? "bg-success" : "bg-primary")}
-            style={{ width: `${percent}%` }}
-          />
-        </div>
-        {complete && (
-          <span className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-success/15 px-2.5 py-1 text-xs font-medium text-success">
-            <PartyPopper className="size-3.5" aria-hidden /> Complete
-          </span>
-        )}
+      <div className="flex items-center gap-6 border-b bg-muted/40 p-4">
+        <p>
+          <span className="font-pixel text-3xl leading-none">{owned}</span>
+          <span className="ml-2 text-sm text-muted-foreground">owned</span>
+        </p>
+        <p>
+          <span className="font-pixel text-3xl leading-none">{wanted}</span>
+          <span className="ml-2 text-sm text-muted-foreground">on wishlist</span>
+        </p>
       </div>
 
       <ul className="max-h-[24rem] divide-y overflow-y-auto">

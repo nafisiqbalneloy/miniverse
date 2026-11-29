@@ -182,7 +182,7 @@ export function CollectionView({
         </div>
         <FilterSelect label="Status" value={filters.status} items={statusItems} onChange={(v) => setFilter({ status: v as Filters["status"] })} />
         <FilterSelect label="Condition" value={filters.condition} items={conditionItems} onChange={(v) => setFilter({ condition: v as Filters["condition"] })} />
-        <FilterSelect label="Series" value={filters.series} items={seriesItems} onChange={(v) => setFilter({ series: v })} />
+        {series.length > 0 && <FilterSelect label="Series" value={filters.series} items={seriesItems} onChange={(v) => setFilter({ series: v })} />}
         <FilterSelect label="Sort" value={sort} items={sortItems} onChange={(v) => setSort(v as SortKey)} />
         <div className="flex rounded-lg border p-0.5" role="group" aria-label="View">
           <Button type="button" size="icon-sm" variant={view === "grid" ? "secondary" : "ghost"} aria-pressed={view === "grid"} aria-label="Grid view" onClick={() => changeView("grid")}>

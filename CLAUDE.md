@@ -41,7 +41,7 @@ Camera/upload button that identifies a minifig with an AI model. Keep a `src/lib
 - [x] 4. Auth (email sign up/log in/log out verified end-to-end against the real Supabase project; Google button is wired but Google provider is NOT configured yet; Next 16 uses src/proxy.ts instead of middleware; a throwaway test user claude-test@miniverse-test.dev exists in Supabase Auth and can be deleted)
 - [x] 5. Minifig data layer, add/edit form, photo upload (done and verified in browser: add, edit, delete, photo upload, validation; /collection is a plain list until step 6; a throwaway user claude-form-test@miniverse-test.dev also exists in Supabase Auth and can be deleted)
 - [x] 6. Collection page (grid/table, search, filters, sort, pagination, optimistic status/delete; verified in browser)
-- [x] 7. Series page + tests (create/edit/delete series, completion bars, missing list; owned counted by unique name, duplicates never count)
+- [x] 7. Series page + tests (series UI is now HIDDEN from nav, dashboard and landing because the owner found "9/12" confusing; code and /series route remain; themes like Marvel/DC are the grouping instead) (create/edit/delete series, completion bars, missing list; owned counted by unique name, duplicates never count)
 - [x] 8. Dashboard (verified)
 - [x] 9. App shell, command palette, skeletons, toasts, empty states (verified)
 - [x] 10. Public profile (/settings form + /u/username via security-definer functions; verified anonymously)
