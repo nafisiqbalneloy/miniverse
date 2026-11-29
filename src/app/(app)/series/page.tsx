@@ -21,7 +21,8 @@ export default async function SeriesPage() {
     <div className="mx-auto max-w-5xl">
       <h1 className="font-pixel text-3xl tracking-tight">Series</h1>
       <p className="mt-2 text-sm text-muted-foreground">
-        Track how complete each set is. Add figures to a series from the add form.
+        A series is a set you collect, like &quot;Marvel Heroes&quot; with 12 figures. Say how many it has, and
+        MiniVerse shows how many you have collected and which are missing.
       </p>
       <SeriesManager items={items} />
     </div>

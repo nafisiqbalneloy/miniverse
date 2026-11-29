@@ -6,7 +6,8 @@ import { PixelPlaceholder } from "@/components/minifigs/pixel-placeholder";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { PHOTO_BUCKET } from "@/lib/minifigs/photos";
 import { createClient } from "@/lib/supabase/server";
-import { STATUS_LABELS, type MinifigStatus } from "@/lib/types";
+import { StatusBadge } from "@/components/minifigs/status-badge";
+import { type MinifigStatus } from "@/lib/types";
 
 type Params = { params: Promise<{ username: string }> };
 
@@ -83,13 +84,13 @@ export default async function PublicProfilePage({ params }: Params) {
                       // eslint-disable-next-line @next/next/no-img-element -- signed URL
                       <img src={url} alt={f.name} className="size-full object-cover" />
                     ) : (
-                      <PixelPlaceholder seed={f.id} />
+                      <PixelPlaceholder seed={f.id} name={f.name} />
                     )}
                   </div>
                   <div className="space-y-1 p-3">
                     <p className="truncate text-sm font-medium">{f.name}</p>
                     <p className="truncate text-xs text-muted-foreground">{f.series_name ?? ""}</p>
-                    <span className="inline-block rounded-full border px-2 py-0.5 text-xs">{STATUS_LABELS[f.status]}</span>
+                    <StatusBadge status={f.status} />
                   </div>
                 </li>
               );

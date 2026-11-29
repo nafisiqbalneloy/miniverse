@@ -41,6 +41,7 @@ import {
 } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { PixelPlaceholder } from "./pixel-placeholder";
+import { StatusBadge } from "./status-badge";
 
 const PER_PAGE = 12;
 
@@ -61,7 +62,7 @@ function Thumb({ f, className }: { f: MinifigWithPhoto; className?: string }) {
         // eslint-disable-next-line @next/next/no-img-element -- signed URL
         <img src={f.photo_url} alt="" className="size-full object-cover" />
       ) : (
-        <PixelPlaceholder seed={f.id} />
+        <PixelPlaceholder seed={f.id} name={f.name} />
       )}
     </div>
   );
@@ -209,7 +210,7 @@ export function CollectionView({
       ) : view === "grid" ? (
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {paged.items.map((f) => (
-            <li key={f.id} className="group relative rounded-[10px] border bg-card transition-colors hover:border-foreground/30">
+            <li key={f.id} className="group relative rounded-[10px] border bg-card transition-all duration-150 hover:-translate-y-0.5 hover:border-primary/60">
               <Link href={`/collection/${f.id}/edit`} className="block">
                 <Thumb f={f} className="aspect-square rounded-t-[10px]" />
                 <div className="space-y-1 p-3">
@@ -218,7 +219,7 @@ export function CollectionView({
                     {(f.series_id && seriesName.get(f.series_id)) || f.theme || CONDITION_LABELS[f.condition]}
                   </p>
                   <div className="flex items-center justify-between text-xs">
-                    <span className="rounded-full border px-2 py-0.5">{STATUS_LABELS[f.status]}</span>
+                    <StatusBadge status={f.status} />
                     <span className="font-mono">{money(f.price_paid)}</span>
                   </div>
                 </div>
