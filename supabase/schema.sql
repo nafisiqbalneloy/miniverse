@@ -148,6 +148,14 @@ create index if not exists follows_followee_idx on public.follows (followee_id);
 grant select, insert, delete on public.follows to authenticated;
 alter table public.follows enable row level security;
 
+-- Security rules can't read other people's profile rows directly, so this
+-- helper (security definer) answers one question only: is this profile public?
+create or replace function public.is_public_profile(p_id text)
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.profiles p where p.id::text = p_id and p.is_public);
+$$;
+grant execute on function public.is_public_profile(text) to anon, authenticated;
+
 drop policy if exists "follows: read own"       on public.follows;
 drop policy if exists "follows: follow as self" on public.follows;
 drop policy if exists "follows: unfollow own"   on public.follows;
@@ -157,7 +165,7 @@ create policy "follows: read own" on public.follows for select to authenticated
 create policy "follows: follow as self" on public.follows for insert to authenticated
   with check (
     follower_id = (select auth.uid())
-    and exists (select 1 from public.profiles p where p.id = followee_id and p.is_public)
+    and public.is_public_profile(followee_id::text)
   );
 create policy "follows: unfollow own" on public.follows for delete to authenticated
   using (follower_id = (select auth.uid()));
@@ -298,10 +306,7 @@ create policy "photos: read own or public" on storage.objects for select
     bucket_id = 'minifig-photos'
     and (
       (storage.foldername(name))[1] = (select auth.uid())::text
-      or exists (
-        select 1 from public.profiles p
-        where p.id::text = (storage.foldername(name))[1] and p.is_public
-      )
+      or public.is_public_profile((storage.foldername(name))[1])
     )
   );
 
