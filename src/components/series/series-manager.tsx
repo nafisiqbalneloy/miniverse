@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { createSeries, deleteSeries, updateSeries } from "@/lib/series-actions";
+import { cn } from "@/lib/utils";
 import type { SeriesProgress } from "@/lib/series";
 import { seriesSchema, type SeriesValues } from "@/lib/validation/series";
 
@@ -130,15 +131,16 @@ export function SeriesManager({ items }: { items: SeriesProgress[] }) {
               />
             </li>
           ) : (
-            <li key={p.series.id} className="rounded-[10px] border bg-card p-4">
+            <li key={p.series.id} className="rounded-[10px] border bg-card p-4 transition-colors duration-150 hover:border-primary/50">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <h2 className="truncate font-medium">{p.series.name}</h2>
                   {p.series.year && <p className="font-mono text-xs text-muted-foreground">{p.series.year}</p>}
                 </div>
                 <div className="flex items-center gap-1">
-                  <span className="mr-2 font-pixel text-2xl">
-                    {p.owned}/{p.total}
+                  <span className="mr-2 text-right leading-none">
+                    <span className="font-pixel text-2xl">{p.owned}</span>
+                    <span className="text-xs text-muted-foreground"> of {p.total} collected</span>
                   </span>
                   <Button size="icon-sm" variant="ghost" aria-label={`Edit ${p.series.name}`} onClick={() => setEditing(p.series.id)}>
                     <Pencil className="size-4" />
@@ -157,12 +159,12 @@ export function SeriesManager({ items }: { items: SeriesProgress[] }) {
                 aria-valuemax={100}
                 className="mt-3 h-2 overflow-hidden rounded-full bg-muted"
               >
-                <div className="h-full bg-primary" style={{ width: `${p.percent}%` }} />
+                <div className={cn("h-full rounded-full transition-[width] duration-150", p.complete ? "bg-success" : "bg-primary")} style={{ width: `${p.percent}%` }} />
               </div>
 
               <div className="mt-3 text-sm">
                 {p.complete ? (
-                  <p className="text-muted-foreground">Complete. Nothing missing.</p>
+                  <p className="font-medium text-success">Complete. Nothing missing.</p>
                 ) : (
                   <>
                     <p className="text-xs text-muted-foreground">Missing</p>

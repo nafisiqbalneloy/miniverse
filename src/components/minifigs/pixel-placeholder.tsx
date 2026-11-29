@@ -1,43 +1,25 @@
+import { PixelSprite } from "@/components/brand/pixel-sprite";
+import { HEROES_BY_NAME } from "@/components/landing/heroes";
+import { specFromSeed } from "@/lib/sprites";
 import { cn } from "@/lib/utils";
 
-/** Deterministic number from a string, so a figure always gets the same picture. */
-function hash(text: string) {
-  let h = 2166136261;
-  for (let i = 0; i < text.length; i++) {
-    h ^= text.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  return h >>> 0;
-}
-
-const COLORS = ["var(--primary)", "var(--foreground)", "var(--muted-foreground)"];
-
 /**
- * Generated pixel-art face used when a figure has no photo.
- * A 7x7 grid, mirrored left to right, seeded by the figure's id.
+ * Pixel-art figure used when a figure has no photo. Known hero names get
+ * their own costume; anything else gets a stable made-up one from the seed.
  */
-export function PixelPlaceholder({ seed, className }: { seed: string; className?: string }) {
-  const h = hash(seed);
-  const cells: { x: number; y: number; fill: string }[] = [];
-  for (let y = 0; y < 7; y++) {
-    for (let x = 0; x < 4; x++) {
-      const bit = (h >> (y * 4 + x)) & 1;
-      if (!bit) continue;
-      const fill = COLORS[(h >> (28 - ((x + y) % 4))) % COLORS.length];
-      cells.push({ x, y, fill });
-      if (x < 3) cells.push({ x: 6 - x, y, fill });
-    }
-  }
+export function PixelPlaceholder({
+  seed,
+  name,
+  className,
+}: {
+  seed: string;
+  name?: string;
+  className?: string;
+}) {
+  const spec = (name && HEROES_BY_NAME.get(name.trim().toLowerCase())) || specFromSeed(seed);
   return (
-    <svg
-      viewBox="0 0 7 7"
-      shapeRendering="crispEdges"
-      className={cn("size-full bg-muted p-[14%]", className)}
-      aria-hidden
-    >
-      {cells.map((c) => (
-        <rect key={`${c.x}-${c.y}`} x={c.x} y={c.y} width="1" height="1" fill={c.fill} />
-      ))}
-    </svg>
+    <div className={cn("flex size-full items-end justify-center bg-muted p-[12%]", className)}>
+      <PixelSprite spec={spec} />
+    </div>
   );
 }
