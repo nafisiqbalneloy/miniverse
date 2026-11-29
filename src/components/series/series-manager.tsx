@@ -59,7 +59,7 @@ function SeriesForm({
           {errors.name && <p className="text-xs text-destructive">{errors.name.message}</p>}
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor={`total-${id ?? "new"}`}>Total figures</Label>
+          <Label htmlFor={`total-${id ?? "new"}`}>Figures in series</Label>
           <Input id={`total-${id ?? "new"}`} type="number" inputMode="numeric" className="h-10 font-mono" placeholder="12" aria-invalid={Boolean(errors.total_count)} {...register("total_count", { setValueAs: toNumberOrNull })} />
           {errors.total_count && <p className="text-xs text-destructive">{errors.total_count.message}</p>}
         </div>
@@ -140,7 +140,7 @@ export function SeriesManager({ items }: { items: SeriesProgress[] }) {
                 <div className="flex items-center gap-1">
                   <span className="mr-2 text-right leading-none">
                     <span className="font-pixel text-2xl">{p.owned}</span>
-                    <span className="text-xs text-muted-foreground"> of {p.total} collected</span>
+                    <span className="text-xs text-muted-foreground"> owned, {Math.max(0, p.total - p.owned)} to find</span>
                   </span>
                   <Button size="icon-sm" variant="ghost" aria-label={`Edit ${p.series.name}`} onClick={() => setEditing(p.series.id)}>
                     <Pencil className="size-4" />

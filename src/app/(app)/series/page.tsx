@@ -21,8 +21,8 @@ export default async function SeriesPage() {
     <div className="mx-auto max-w-5xl">
       <h1 className="font-pixel text-3xl tracking-tight">Series</h1>
       <p className="mt-2 text-sm text-muted-foreground">
-        A series is a set you collect, like &quot;Marvel Heroes&quot; with 12 figures. Say how many it has, and
-        MiniVerse shows how many you have collected and which are missing.
+        Make your own series, like &quot;Avengers&quot; or &quot;Batman villains&quot;. Say how many figures it has and
+        MiniVerse shows how many you own and which ones you still need to find.
       </p>
       <SeriesManager items={items} />
     </div>

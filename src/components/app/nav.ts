@@ -1,4 +1,4 @@
-import { LayoutDashboard, Library, Settings, type LucideIcon } from "lucide-react";
+import { LayoutDashboard, Layers, Library, Settings, type LucideIcon } from "lucide-react";
 
 export interface NavItem {
   href: string;
@@ -10,5 +10,6 @@ export interface NavItem {
 export const NAV_ITEMS: NavItem[] = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/collection", label: "Collection", icon: Library },
+  { href: "/series", label: "Series", icon: Layers },
   { href: "/settings", label: "Settings", icon: Settings },
 ];

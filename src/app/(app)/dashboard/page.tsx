@@ -7,7 +7,9 @@ import { StatusBadge } from "@/components/minifigs/status-badge";
 import { buttonVariants } from "@/components/ui/button";
 import { dashboardStats } from "@/lib/dashboard";
 import { listMinifigs, type MinifigWithPhoto } from "@/lib/minifigs/queries";
+import { seriesProgress } from "@/lib/series";
 import { createClient } from "@/lib/supabase/server";
+import type { Series } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Dashboard" };
@@ -96,11 +98,13 @@ function FigureList({
 
 export default async function DashboardPage() {
   const supabase = await createClient();
-  const [{ data: profile }, figures] = await Promise.all([
+  const [{ data: profile }, figures, { data: seriesRows }] = await Promise.all([
     supabase.from("profiles").select("display_name").single(),
     listMinifigs(),
+    supabase.from("series").select("*").order("name"),
   ]);
   const stats = dashboardStats(figures);
+  const sets = seriesProgress((seriesRows ?? []) as Series[], figures);
   const themeCounts = new Map<string, number>();
   for (const f of figures.filter((f) => f.status !== "wishlist")) {
     const key = f.theme?.trim() || "No theme";
@@ -145,6 +149,36 @@ export default async function DashboardPage() {
             <Stat label="For trade" value={stats.duplicates} hint="spare duplicates" icon={Repeat2} tone="bg-amber-500/15 text-amber-700 dark:text-amber-300" delay={140} />
             <Stat label="Total spent" value={money(stats.totalSpent)} hint="on figures you hold" icon={Wallet} tone="bg-muted text-foreground" mono delay={210} />
           </div>
+
+          {sets.length > 0 && (
+            <section>
+              <div className="mb-3 flex items-baseline justify-between">
+                <h2 className="font-pixel text-xl">Your series</h2>
+                <Link href="/series" className="text-xs text-brand-text underline-offset-4 hover:underline">
+                  See all
+                </Link>
+              </div>
+              <ul className="grid gap-3 sm:grid-cols-2">
+                {sets.slice(0, 4).map((p) => (
+                  <li key={p.series.id} className="rounded-[10px] border bg-card p-4">
+                    <div className="flex items-baseline justify-between gap-3">
+                      <p className="truncate font-medium">{p.series.name}</p>
+                      <p className="shrink-0 text-xs text-muted-foreground">
+                        <span className="font-pixel text-lg text-foreground">{p.owned}</span> owned,{" "}
+                        {Math.max(0, p.total - p.owned)} to find
+                      </p>
+                    </div>
+                    <div className="mt-3 h-2 overflow-hidden rounded-full bg-muted">
+                      <div
+                        className={cn("h-full rounded-full transition-[width] duration-150", p.complete ? "bg-success" : "bg-primary")}
+                        style={{ width: `${p.percent}%` }}
+                      />
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           {themes.length > 0 && (
             <section>
