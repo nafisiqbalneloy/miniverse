@@ -1,25 +1,34 @@
 import { cn } from "@/lib/utils";
 
 /**
- * The MiniVerse mascot: a minifigure drawn on an 11x12 pixel grid.
- * "o" = accent colour, "k" = eye/ink, "." = empty.
+ * The MiniVerse mascot: a minifigure drawn on a 12x13 pixel grid.
+ * o = accent (head, hands, badge)   d = torso (ink)
+ * g = legs (muted)                  k = face details
  */
 const ROWS = [
-  "....ooo....",
-  "..ooooooo..",
-  "..okoooko..",
-  "..ooooooo..",
-  "..ooooooo..",
-  ".ooooooooo.",
-  "oo.ooooo.oo",
-  "oo.ooooo.oo",
-  "...ooooo...",
-  "...oo.oo...",
-  "...oo.oo...",
-  "..ooo.ooo..",
+  "....oooo....",
+  "..oooooooo..",
+  "..okooooko..",
+  "..oookkooo..",
+  "..oooooooo..",
+  "..dddddddd..",
+  ".dd.dood.dd.",
+  ".dd.dddd.dd.",
+  ".oo.dddd.oo.",
+  "...gggggg...",
+  "...gg..gg...",
+  "...gg..gg...",
+  "..ggg..ggg..",
 ];
 
-export const MASCOT_COLS = 11;
+const FILL: Record<string, string> = {
+  o: "var(--primary)",
+  d: "var(--foreground)",
+  g: "var(--muted-foreground)",
+  k: "var(--pixel-eye)",
+};
+
+export const MASCOT_COLS = ROWS[0].length;
 export const MASCOT_ROWS = ROWS.length;
 
 export function PixelMascot({
@@ -53,7 +62,7 @@ export function PixelMascot({
               y={y}
               width={1}
               height={1}
-              fill={c === "k" ? "var(--pixel-eye)" : "var(--primary)"}
+              fill={FILL[c]}
             />
           ),
         ),
