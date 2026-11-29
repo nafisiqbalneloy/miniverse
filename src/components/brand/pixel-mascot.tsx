@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
  * o = accent (head, hands, badge)   d = torso (ink)
  * g = legs (muted)                  k = face details
  */
-const ROWS = [
+export const ROWS = [
   "....oooo....",
   "..oooooooo..",
   "..okooooko..",

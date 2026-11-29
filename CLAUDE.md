@@ -46,7 +46,7 @@ Camera/upload button that identifies a minifig with an AI model. Keep a `src/lib
 - [x] 9. App shell, command palette, skeletons, toasts, empty states (verified)
 - [x] 10. Public profile (/settings form + /u/username via security-definer functions; verified anonymously)
 - [x] 11. Export (/export?format=csv|json, formula-safe CSV; verified)
-- [ ] 12. Landing page + SEO
+- [x] 12. Landing page + SEO (live demo table, OG image, icon.svg, robots, sitemap, metadataBase from NEXT_PUBLIC_SITE_URL)
 - [ ] 13. README, then walk the owner through Supabase project creation and Vercel deploy
 
 Commit trailer: `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`
