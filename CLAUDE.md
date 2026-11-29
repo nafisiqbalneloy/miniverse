@@ -1,0 +1,48 @@
+# MiniVerse
+
+A minifigure collection tracker. Public, deployable, multi-user. Owner is a beginner with GitHub and dev tools: explain every command simply, run things yourself where possible (start the dev server, check pages in the browser), and make small clear git commits per feature.
+
+## Stack (free tiers only)
+Next.js App Router, TypeScript, Tailwind, shadcn/ui, Supabase (auth email + Google, Postgres with row-level security, photo storage), Vercel. Forms: react-hook-form + zod. Icons: lucide-react only. Tests: vitest. Never commit secrets; `.env.example` is tracked, `.env.local` is not.
+
+## Features
+1. Auth (sign up/in/out), each user sees only their own data (RLS).
+2. Minifigs: name, series/theme, year, status (Owned / Wishlist / Duplicate for trade), condition (sealed / loose / complete), price paid, notes, photo.
+3. Collection page: grid/table toggle, search, filters, sort, pagination, optimistic updates.
+4. Series page: completion per series (e.g. 9/12) with missing figures listed. Users enter their own series and totals (no built-in catalog).
+5. Dashboard: owned, wishlist, total spent, recently added, most valuable. Real data only.
+6. Optional public profile /u/username with private toggle.
+7. Export CSV / JSON.
+8. SEO: titles, meta, Open Graph image, favicon.
+Seed demo data for a demo account. A few tests (series completion). Lint and typecheck must pass.
+
+## Design system (approved)
+Name: MiniVerse. Quiet, dense, Linear/Vercel-quality, with a pixel-art identity like the Claude Code mascot.
+- Fonts via next/font: Geist Sans (UI), Geist Mono (numbers, prices), Pixelify Sans (logo, big headings, stat numbers only).
+- Neutral base plus one clay-orange accent: light #D97757, dark #E8895F. Light bg #FAFAF9, surface #FFFFFF, border #E7E5E4, text #1C1917, muted #78716C. Dark bg #0C0C0B, surface #141413, border #262624, text #F5F5F4, muted #A8A29E.
+- 4px spacing base. Radius 6 (inputs/buttons), 10 (cards), 999 (pills). Almost no shadows.
+- Pixel details: custom SVG mascot and logo, notched corners on key cards, faint dot-grid background, generated pixel-art placeholder for figures without photos. No emoji.
+- Motion: 120-180ms only, respect reduced motion. Light and dark mode both designed carefully.
+- Banned: purple/blue gradient hero, glassmorphism, generic "future of" copy, everything centered, LEGO logos or branding.
+- Landing: left-aligned, short, collector-specific, with a live interactive demo table instead of feature cards.
+- App shell: sidebar, Cmd/Ctrl+K command palette, skeleton loading, toasts, real empty states, fully responsive and accessible.
+
+## Phase 2 (do NOT build yet)
+Camera/upload button that identifies a minifig with an AI model. Keep a `src/lib/identify/` folder with a typed interface ready.
+
+## Build plan and status
+- [x] 1. Scaffold (done, committed)
+- [ ] 2. Design system tokens, fonts, pixel logo, theme toggle
+- [ ] 3. Supabase SQL: tables, RLS, storage bucket, demo seed
+- [ ] 4. Auth
+- [ ] 5. Minifig data layer, add/edit form, photo upload
+- [ ] 6. Collection page
+- [ ] 7. Series page + tests
+- [ ] 8. Dashboard
+- [ ] 9. App shell, command palette, skeletons, toasts, empty states
+- [ ] 10. Public profile
+- [ ] 11. Export
+- [ ] 12. Landing page + SEO
+- [ ] 13. README, then walk the owner through Supabase project creation and Vercel deploy
+
+Commit trailer: `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`
