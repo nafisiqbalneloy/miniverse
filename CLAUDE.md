@@ -44,8 +44,8 @@ Camera/upload button that identifies a minifig with an AI model. Keep a `src/lib
 - [x] 7. Series page + tests (create/edit/delete series, completion bars, missing list; owned counted by unique name, duplicates never count)
 - [x] 8. Dashboard (verified)
 - [x] 9. App shell, command palette, skeletons, toasts, empty states (verified)
-- [ ] 10. Public profile
-- [ ] 11. Export
+- [x] 10. Public profile (/settings form + /u/username via security-definer functions; verified anonymously)
+- [x] 11. Export (/export?format=csv|json, formula-safe CSV; verified)
 - [ ] 12. Landing page + SEO
 - [ ] 13. README, then walk the owner through Supabase project creation and Vercel deploy
 
