@@ -131,7 +131,7 @@ function CommunityDemo() {
 export function Landing() {
   return (
     <div>
-      <header className="sticky top-0 z-30 bg-background text-foreground">
+      <header className="sticky top-0 z-30 bg-background/99 text-foreground">
         <div className="mx-auto flex h-17 max-w-7xl items-center gap-1 px-4 sm:px-8">
           <Logo className="mr-auto text-primary [&>span]:text-foreground" />
           <nav className="mr-3 hidden gap-1 md:flex" aria-label="Page">
