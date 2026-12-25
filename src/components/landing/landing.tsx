@@ -4,21 +4,21 @@
 import { Check, Heart, Lock, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { Logo, Mark } from "@/components/brand/logo";
+import { Lockup, Logo } from "@/components/brand/logo";
 import { Avatar } from "@/components/figure/shelf";
 import { figureSrc, type FigureKey } from "@/lib/figure/specs";
 import { cn } from "@/lib/utils";
 import { Hero } from "./hero";
 
 const SHELF: { key: FigureKey; name: string; line: string; price: string; about: string }[] = [
-  { key: "thistle", name: "Professor Thistle", line: "Spell Academy", price: "৳1,200", about: "Hat was missing, found one at a fair." },
-  { key: "zib", name: "Ambassador Zib", line: "Space Rangers", price: "৳950", about: "Traded two pilots for this one." },
-  { key: "marigold", name: "Queen Marigold", line: "Castle Guard", price: "৳1,000", about: "The crown is the hard part to find." },
-  { key: "rust", name: "Rusty", line: "Space Rangers", price: "৳450", about: "Came in a mixed bag." },
-  { key: "nova", name: "Nova", line: "Town Life", price: "৳800", about: "Both headphones still attached." },
+  { key: "tiger", name: "Monsoon Tiger", line: "Monsoon League", price: "৳1,400", about: "Only comes out when it rains." },
+  { key: "kingfisher", name: "Kingfisher", line: "Monsoon League", price: "৳1,250", about: "The crest is one piece, so check it before you buy." },
+  { key: "rani", name: "Rickshaw Rani", line: "Monsoon League", price: "৳1,100", about: "Painted like the back of a Dhaka rickshaw." },
+  { key: "clockwork", name: "Clockwork", line: "Iron Street", price: "৳900", about: "Found with one goggle missing." },
+  { key: "nodi", name: "Nodi", line: "Monsoon League", price: "৳950", about: "A river with a cape." },
 ];
 const SET: { key: FigureKey; name: string }[] = [
-  { key: "volt", name: "Volt" }, { key: "moth", name: "Moth" }, { key: "kite", name: "Kite" }, { key: "ironroot", name: "Ironroot" }, { key: "ember", name: "Ember" },
+  { key: "kingfisher", name: "Kingfisher" }, { key: "rani", name: "Rickshaw Rani" }, { key: "tiger", name: "Monsoon Tiger" }, { key: "nodi", name: "Nodi" }, { key: "volt", name: "Volt" },
 ];
 const QUESTIONS = [
   ["Is MiniVerse free?", "Yes. Adding figures, making series and joining the community cost nothing."],
@@ -64,7 +64,7 @@ function ShelfDemo() {
 }
 
 function SeriesDemo() {
-  const [have, setHave] = useState<string[]>(["volt", "moth", "ember"]);
+  const [have, setHave] = useState<string[]>(["kingfisher", "rani", "volt"]);
   const left = SET.length - have.length;
   return (
     <section className="bg-[linear-gradient(100deg,#ff9a45,#f2651b_70%,#d94a10)] text-ink">
@@ -108,12 +108,12 @@ function CommunityDemo() {
             </button>
           </div>
           <div className="shelf grid grid-cols-3 pt-6">
-            {(["pip", "nova", "basil"] as const).map((k) => (
+            {(["volt", "rani", "moth"] as const).map((k) => (
               <div key={k} className="shelf-cell"><span className="shelf-stand h-40 sm:h-60"><img src={figureSrc(k)} alt="" className="h-full w-auto object-contain object-bottom" /></span><span className="shelf-board !h-4" /></div>
             ))}
           </div>
           <div className="p-4 sm:p-5">
-            <p className="text-lg">Town shelf is up. Nova stands in the middle because she earned it.</p>
+            <p className="text-lg">Hero shelf is up. Rani stands in the middle because she earned it.</p>
             <button type="button" aria-pressed={liked} onClick={() => setLiked(!liked)} className="mt-3 inline-flex h-11 items-center gap-2 rounded-lg border px-4 font-semibold hover:bg-muted">
               <Heart className={cn("size-5", liked && "fill-coral text-coral")} aria-hidden /> {liked ? "Liked" : "Like"}
             </button>
@@ -133,12 +133,12 @@ export function Landing() {
     <div className="dark bg-background text-foreground">
       <header className="sticky top-0 z-30 bg-background/99 text-foreground">
         <div className="mx-auto flex h-17 max-w-7xl items-center gap-1 px-4 sm:px-8">
-          <Logo className="mr-auto text-primary [&>span]:text-foreground" />
+          <Logo className="mr-auto" />
           <nav className="mr-3 hidden gap-1 md:flex" aria-label="Page">
             {[["#shelf", "Your shelf"], ["#people", "Community"], ["#questions", "Questions"]].map(([h, t]) => <a key={h} href={h} className="rounded-md px-3 py-2.5 font-medium hover:bg-muted">{t}</a>)}
           </nav>
-          <Link href="/login" className="inline-flex h-11 items-center rounded-lg px-3 font-medium hover:bg-muted">Log in</Link>
-          <Link href="/signup" className="inline-flex h-11 items-center rounded-lg bg-primary px-4 font-semibold text-primary-foreground max-[380px]:hidden">Sign up</Link>
+          <Link href="/login" className="inline-flex h-11 items-center rounded-lg px-3 font-medium whitespace-nowrap hover:bg-muted">Log in</Link>
+          <Link href="/signup" className="inline-flex h-11 items-center rounded-lg bg-primary px-4 font-semibold whitespace-nowrap text-primary-foreground max-[380px]:hidden">Sign up</Link>
         </div>
       </header>
       <main>
@@ -165,7 +165,7 @@ export function Landing() {
             <Link href="/signup" className="inline-flex h-13 items-center rounded-lg bg-sun px-6 text-base font-semibold text-ink hover:bg-[#ffa566]">Start your shelf</Link>
           </div>
           <div className="mt-10 flex justify-center border-b-[16px] border-[#ff8a3d]">
-            {(["pip", "medic", "pocket", "ember", "kite", "comet", "juniper", "ironroot", "orbit", "fern", "dash"] as const).map((k, i) => (
+            {(["comet", "volt", "clockwork", "nodi", "kingfisher", "tiger", "rani", "kite", "moth", "ironroot", "dash"] as const).map((k, i) => (
               <img key={k} src={figureSrc(k)} alt="" className={cn("-mx-3 h-44 w-auto shrink-0 sm:h-56", (i < 3 || i > 7) && "max-sm:hidden")} />
             ))}
           </div>
@@ -174,8 +174,8 @@ export function Landing() {
       <footer className="bg-[#070402] text-white">
         <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:grid-cols-[2fr_1fr_1fr] sm:px-8">
           <div>
-            <p className="flex items-center gap-2.5 text-xl font-extrabold"><Mark /> MiniVerse</p>
-            <p className="mt-3 max-w-md text-white/75">An independent project for minifigure collectors. Not affiliated with or endorsed by any toy, film or comic company. The figures on this page are our own designs.</p>
+            <Lockup size={52} />
+            <p className="mt-5 max-w-md text-white/75">An independent project for minifigure collectors. Not affiliated with or endorsed by any toy, film or comic company. The figures on this page are our own designs.</p>
           </div>
           <nav aria-label="Product" className="flex flex-col items-start"><p className="mb-1 font-semibold">MiniVerse</p><a className="py-2 text-white/80 hover:text-white" href="#shelf">Your shelf</a><a className="py-2 text-white/80 hover:text-white" href="#people">Community</a><a className="py-2 text-white/80 hover:text-white" href="#questions">Questions</a></nav>
           <nav aria-label="Account" className="flex flex-col items-start"><p className="mb-1 font-semibold">Account</p><Link className="py-2 text-white/80 hover:text-white" href="/signup">Sign up</Link><Link className="py-2 text-white/80 hover:text-white" href="/login">Log in</Link></nav>

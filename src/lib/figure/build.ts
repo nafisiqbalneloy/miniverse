@@ -65,6 +65,16 @@ function print(kind: Emblem, color: string) {
     g.fillRect(62, 134, 132, 14); g.fillRect(62, 166, 88, 14);
   }
   if (kind === "cross") { g.fillRect(100, 48, 56, 160); g.fillRect(48, 100, 160, 56); }
+  const disc = (x: number, y: number, r: number) => { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
+  if (kind === "paw") { g.beginPath(); g.ellipse(128, 166, 58, 46, 0, 0, 7); g.fill(); [[52, 104], [100, 60], [156, 60], [204, 104]].forEach(([x, y]) => disc(x, y, 25)); }
+  if (kind === "gear") {
+    for (let i = 0; i < 8; i++) { g.save(); g.translate(128, 128); g.rotate((i * Math.PI) / 4); g.fillRect(-17, -100, 34, 44); g.restore(); }
+    disc(128, 128, 70); g.globalCompositeOperation = "destination-out"; disc(128, 128, 32);
+  }
+  if (kind === "flower") { for (let i = 0; i < 6; i++) disc(128 + 56 * Math.cos((i * Math.PI) / 3), 128 + 56 * Math.sin((i * Math.PI) / 3), 32); g.globalCompositeOperation = "destination-out"; disc(128, 128, 32); g.globalCompositeOperation = "source-over"; disc(128, 128, 20); }
+  if (kind === "waves") { g.lineWidth = 24; for (const y of [76, 134, 192]) { g.beginPath(); g.moveTo(26, y); g.bezierCurveTo(76, y - 54, 84, y - 54, 128, y); g.bezierCurveTo(172, y + 54, 180, y + 54, 230, y); g.stroke(); } }
+  if (kind === "feather") { for (const [x, h] of [[70, 110], [128, 170], [186, 110]]) { g.beginPath(); g.moveTo(x, 34); g.quadraticCurveTo(x + 46, 34 + h * 0.5, x, 34 + h); g.quadraticCurveTo(x - 46, 34 + h * 0.5, x, 34); g.fill(); } }
+  if (kind === "kite") { path([[128, 24], [196, 94], [128, 176], [60, 94]]); g.beginPath(); g.moveTo(128, 176); g.quadraticCurveTo(170, 204, 128, 238); g.stroke(); }
   if (kind === "collar") { path([[20, 10], [128, 96], [110, 10]]); path([[236, 10], [128, 96], [146, 10]]); path([[114, 104], [142, 104], [154, 210], [128, 236], [102, 210]]); }
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
@@ -143,6 +153,35 @@ function addHat(head: THREE.Group, s: FigureSpec) {
       for (const x of [-0.8, 0.8]) { const e = put(cyl(0.27, 0.27, 0.2), t, x, -0.02, 0.02); e.rotation.z = Math.PI / 2; add(e); }
       break;
     }
+    case "tiger": {
+      add(shell(1.24, 0.07));
+      for (const x of [-0.5, 0.5]) { const e = put(ball(0.25), m, x, 0.72, -0.12); e.scale.z = 0.5; const i = put(ball(0.14), plastic("#fff1de"), x, 0.73, 0); i.scale.z = 0.35; add(e, i); }
+      const k = plastic("#17110d");
+      for (const [x, w] of [[-0.24, 0.1], [0, 0.13], [0.24, 0.1]]) add(box(w, 0.1, 0.62, 0.04, k, x, 0.68, -0.02));
+      for (const x of [-0.72, 0.72]) for (const y of [0.32, 0.06, -0.2]) add(box(0.08, 0.09, 0.42, 0.035, k, x, y, -0.02));
+      break;
+    }
+    case "crest": {
+      add(shell(1.22, 0.08));
+      for (const [x, h, r] of [[0, 0.95, -0.85], [-0.27, 0.7, -0.95], [0.27, 0.7, -0.95]]) { const f = put(new THREE.ConeGeometry(0.2, h, 24), m, x, 0.78, -0.42); f.scale.x = 0.55; f.rotation.x = r; add(f); }
+      const b = put(new THREE.ConeGeometry(0.17, 0.52, 24), t, 0, 0.42, 0.66); b.rotation.x = Math.PI / 2 + 0.18; add(b);
+      break;
+    }
+    case "tophat": {
+      add(put(cyl(0.95, 0.95, 0.08), m, 0, 0.5, 0), put(cyl(0.62, 0.55, 0.78), m, 0, 0.9, 0), put(cyl(0.58, 0.575, 0.16), t, 0, 0.62, 0));
+      for (const x of [-0.24, 0.24]) add(put(new THREE.TorusGeometry(0.16, 0.05, 14, 32), t, x, 0.72, 0.58), put(ball(0.13), plastic("#8fe0e6", { roughness: 0.05 }), x, 0.72, 0.52));
+      break;
+    }
+    case "garland": {
+      add(shell(0.78, 0.3), box(1.4, 1.35, 0.4, 0.2, m, 0, -0.2, -0.5));
+      for (let i = 0; i < 9; i++) { const a = (i / 8) * Math.PI; add(put(ball(0.13), i % 2 ? plastic("#ff6a2b") : t, Math.cos(a) * 0.68, 0.36 + Math.sin(a) * 0.32, 0.34)); }
+      break;
+    }
+    case "wave": {
+      add(shell(0.8, 0.3));
+      for (const [z, r] of [[0.16, 0.34], [-0.12, 0.42], [-0.42, 0.34]]) { const w = put(new THREE.TorusGeometry(r, 0.14, 16, 32, Math.PI * 1.25), m, 0.05, 0.68, z); w.rotation.z = -0.35; add(w); }
+      break;
+    }
     case "bun":
       add(shell(0.78, 0.3), put(ball(0.33), m, 0, 0.88, -0.2));
       break;
@@ -208,6 +247,7 @@ export function buildFigure(s: FigureSpec): BuiltFigure {
     cg.computeVertexNormals();
     root.add(put(cg, plastic(s.cape), 0, 1.13, -0.44));
   }
+  if (s.pads) for (const x of [-0.6, 0.6]) { const b = put(new THREE.SphereGeometry(0.3, 32, 20, 0, Math.PI * 2, 0, Math.PI / 2), plastic(s.pads), x, 1.8, 0); b.rotation.z = -Math.sign(x) * 0.5; b.scale.set(1, 0.85, 1.15); root.add(b); }
   const inHand = (o: THREE.Object3D) => { o.position.y = -0.76; armR.add(o); armR.rotation.x = -0.45; };
   if (s.item === "staff") {
     const o = new THREE.Group();
@@ -234,13 +274,15 @@ export function buildFigure(s: FigureSpec): BuiltFigure {
   head.add(box(1.28, 1.08, 1.06, 0.34, skin));
   root.add(put(cyl(0.3, 0.3, 0.2), skin, 0, 2.05, 0), head);
   const z = 0.535;
+  if (s.mask) head.add(box(1.2, 0.36, 0.1, 0.05, plastic(s.mask), 0, 0.04, 0.505));
   for (const x of [-0.25, 0.25]) {
-    const e = put(ball(0.1), s.eyes ? plastic(s.eyes, { emissive: s.eyes, emissiveIntensity: 0.6 }) : ink, x, 0.03, z);
-    e.scale.set(0.8, s.face === "calm" ? 0.35 : 1.15, 0.3);
+    const e = put(ball(0.1), s.mask ? plastic("#fff6e6", { emissive: "#ffd9a0", emissiveIntensity: 0.5 }) : s.eyes ? plastic(s.eyes, { emissive: s.eyes, emissiveIntensity: 0.6 }) : ink, x, 0.03, z);
+    e.scale.set(s.mask ? 1.15 : 0.8, s.face === "calm" ? 0.35 : s.mask ? 0.8 : 1.15, 0.3);
+    if (s.mask) { e.rotation.z = x > 0 ? 0.35 : -0.35; e.position.z += 0.03; }
     const shine = put(ball(0.028), plastic("#ffffff"), x + 0.025, 0.08, z + 0.03);
     head.add(e);
-    if (!s.eyes && s.face !== "calm") head.add(shine);
-    if (s.face === "stern") { const b = box(0.24, 0.055, 0.05, 0.02, ink, x, 0.22, z); b.rotation.z = x > 0 ? 0.28 : -0.28; head.add(b); }
+    if (!s.eyes && !s.mask && s.face !== "calm") head.add(shine);
+    if (s.face === "stern" && !s.mask) { const b = box(0.24, 0.055, 0.05, 0.02, ink, x, 0.22, z); b.rotation.z = x > 0 ? 0.28 : -0.28; head.add(b); }
   }
   const mouth = put(new THREE.TorusGeometry(s.face === "grin" ? 0.17 : 0.12, 0.026, 10, 28, Math.PI), ink, 0, s.face === "stern" ? -0.3 : -0.17, z);
   if (s.face === "stern") mouth.scale.y = 0.45; else mouth.rotation.z = Math.PI;

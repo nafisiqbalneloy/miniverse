@@ -34,7 +34,7 @@ export const ME = "me";
 export const SERIES_COLORS = ["#7a4a0e", "#8a2f14", "#1c4a5a", "#54284e", "#3d4a20"];
 
 export const USERS: User[] = [
-  { id: ME, username: "neloy", name: "Neloy", bio: "Mostly space and spell sets. Always looking for one more.", avatar: "comet", followers: 14, collectionLikes: 9 },
+  { id: ME, username: "neloy", name: "Neloy", bio: "Superheroes first, everything else after.", avatar: "kingfisher", followers: 14, collectionLikes: 9 },
   { id: "u1", username: "tahmid", name: "Tahmid", bio: "Castle sets only. Will trade knights for more knights.", avatar: "pocket", followers: 31, collectionLikes: 22 },
   { id: "u2", username: "raisa", name: "Raisa", bio: "I photograph every figure before it goes on the shelf.", avatar: "nova", followers: 58, collectionLikes: 47 },
   { id: "u3", username: "arko", name: "Arko", bio: "Heroes, masks and capes.", avatar: "volt", followers: 19, collectionLikes: 12 },
@@ -44,7 +44,7 @@ export const USERS: User[] = [
 export const SERIES: Series[] = [
   { id: "s1", ownerId: ME, name: "Space Rangers", total: 6, color: "#1c4a5a" },
   { id: "s2", ownerId: ME, name: "Spell Academy", total: 4, color: "#54284e" },
-  { id: "s3", ownerId: ME, name: "Night Heroes", total: 5, color: "#8a2f14" },
+  { id: "s3", ownerId: ME, name: "Monsoon League", total: 6, color: "#8a2f14" },
   { id: "t1", ownerId: "u1", name: "Castle Guard", total: 4, color: "#7a4a0e" },
   { id: "t2", ownerId: "u2", name: "Town Life", total: 5, color: "#3d4a20" },
   { id: "t3", ownerId: "u3", name: "Night Heroes", total: 5, color: "#8a2f14" },
@@ -53,6 +53,10 @@ export const SERIES: Series[] = [
 
 type Row = [id: string, owner: string, name: string, figure: FigureKey, series: string | null, status: Status, condition: Condition, price: number | null, likes: number, note?: string];
 const rows: Row[] = [
+  ["f14", ME, "Monsoon Tiger", "tiger", "s3", "owned", "complete", 1400, 24, "Only comes out when it rains."],
+  ["f15", ME, "Kingfisher", "kingfisher", "s3", "owned", "sealed", 1250, 19],
+  ["f16", ME, "Rickshaw Rani", "rani", "s3", "owned", "complete", 1100, 16],
+  ["f17", ME, "Clockwork", "clockwork", null, "owned", "loose", 900, 10],
   ["f1", ME, "Captain Comet", "comet", "s1", "owned", "complete", 850, 12, "The first one I bought."],
   ["f2", ME, "Moon Medic", "medic", "s1", "owned", "sealed", 700, 5],
   ["f3", ME, "Rusty", "rust", "s1", "owned", "loose", 450, 8],
@@ -63,7 +67,7 @@ const rows: Row[] = [
   ["f8", ME, "Ember", "ember", "s2", "owned", "loose", 500, 9],
   ["f9", ME, "Volt", "volt", "s3", "owned", "complete", 600, 7],
   ["f10", ME, "Moth", "moth", "s3", "owned", "sealed", 1100, 15],
-  ["f11", ME, "Ironroot", "ironroot", "s3", "wishlist", "loose", null, 0],
+  ["f11", ME, "Nodi", "nodi", "s3", "wishlist", "loose", null, 0],
   ["f12", ME, "Chef Basil", "basil", null, "trade", "complete", 400, 4],
   ["f13", ME, "Dash", "dash", null, "owned", "loose", 350, 3],
   ["g1", "u1", "Sir Pocket", "pocket", "t1", "owned", "complete", 900, 13],
@@ -86,7 +90,7 @@ export const FIGS: Fig[] = rows.map(([id, ownerId, name, figure, seriesId, statu
 export const POSTS: Post[] = [
   { id: "p1", userId: "u2", figId: "g4", text: "Finally found Nova with both headphones still attached.", when: "20 min ago", likes: 11, liked: false, comments: [{ userId: "u3", text: "Those always go missing. Great find." }] },
   { id: "p2", userId: "u1", figId: "g1", text: "Sir Pocket joins the guard. One more and this set is done.", when: "2 hours ago", likes: 6, liked: true, comments: [] },
-  { id: "p3", userId: "u3", figId: "g10", text: "I have two of Moth. Happy to swap one for Ironroot.", when: "Yesterday", likes: 4, liked: false, comments: [{ userId: "u4", text: "Asking around for you." }] },
+  { id: "p3", userId: "u3", figId: "g10", text: "I have two of Moth. Happy to swap one for Nodi.", when: "Yesterday", likes: 4, liked: false, comments: [{ userId: "u4", text: "Asking around for you." }] },
 ];
 
 export const FRIENDS: Record<string, Friendship> = { u1: "friends", u2: "friends", u3: "none", u4: "incoming" };

@@ -1,6 +1,6 @@
-export const HATS = ["helmet", "visor", "hood", "cowl", "wizard", "crown", "cap", "chef", "straw", "knight", "antenna", "headphones", "bun", "long", "tuft"] as const;
+export const HATS = ["helmet", "visor", "hood", "cowl", "wizard", "crown", "cap", "chef", "straw", "knight", "antenna", "headphones", "bun", "long", "tuft", "tiger", "crest", "tophat", "garland", "wave"] as const;
 export type Hat = (typeof HATS)[number];
-export type Emblem = "star" | "bolt" | "moon" | "leaf" | "heart" | "buttons" | "stripes" | "panel" | "cross" | "collar";
+export type Emblem = "star" | "bolt" | "moon" | "leaf" | "heart" | "buttons" | "stripes" | "panel" | "cross" | "collar" | "paw" | "gear" | "waves" | "flower" | "feather" | "kite";
 export type Face = "smile" | "grin" | "stern" | "calm";
 
 export interface FigureSpec {
@@ -19,6 +19,10 @@ export interface FigureSpec {
   cape?: string;
   beard?: string;
   eyes?: string;
+  /** eye mask */
+  mask?: string;
+  /** shoulder armour */
+  pads?: string;
   item?: "staff" | "spoon" | "shield";
 }
 
@@ -33,7 +37,7 @@ export const FIGURES = {
   orbit: { skin: S.light, torso: "#e8a91f", legs: "#3b4650", trim: "#253038", hat: "visor", hatColor: "#e8a91f", face: "smile", emblem: "stripes", emblemColor: "#253038", gloves: "#253038" },
   volt: { skin: S.brown, torso: "#f5c21b", legs: "#22355c", trim: "#22355c", hat: "visor", hatColor: "#f5c21b", face: "grin", emblem: "bolt", emblemColor: "#22355c", arms: "#22355c", gloves: "#f5c21b", shoes: "#f5c21b" },
   moth: { skin: S.light, torso: "#4a4560", legs: "#2f2b40", trim: "#c9b8f0", hat: "hood", hatColor: "#2f2b40", face: "stern", emblem: "moon", cape: "#7a68b8", gloves: "#2f2b40" },
-  kite: { skin: S.tan, torso: "#157f8a", legs: "#0f4a57", trim: "#ffd9a8", hat: "cowl", hatColor: "#157f8a", face: "stern", emblem: "moon", cape: "#ff8a3a", gloves: "#0f4a57" },
+  kite: { skin: S.tan, torso: "#157f8a", legs: "#0f4a57", trim: "#ff8a3a", hat: "visor", hatColor: "#157f8a", face: "smile", emblem: "kite", cape: "#ff8a3a", gloves: "#0f4a57" },
   ironroot: { skin: "#a8c686", torso: "#5b7f3a", legs: "#5c4028", trim: "#d8e8a0", hat: "tuft", hatColor: "#39652c", face: "smile", emblem: "leaf", gloves: "#5c4028", shoes: "#39652c" },
   thistle: { skin: S.light, torso: "#5a3d99", legs: "#3d2a6e", trim: "#f0c24a", hat: "wizard", hatColor: "#5a3d99", face: "calm", beard: "#ece8f2", item: "staff", emblem: "star", emblemColor: "#f0c24a" },
   juniper: { skin: S.deep, torso: "#1f7a6b", legs: "#2b3a40", trim: "#e9e3cf", hat: "bun", hatColor: "#2c1a14", face: "smile", emblem: "collar", item: "staff" },
@@ -45,6 +49,12 @@ export const FIGURES = {
   nova: { skin: S.brown, torso: "#ec5f94", legs: "#2b3a63", trim: "#2fd0c0", hat: "headphones", hatColor: "#21161a", face: "grin", emblem: "stripes" },
   pip: { skin: S.tan, torso: "#4a7fc1", legs: "#33547f", trim: "#c0392b", hat: "straw", hatColor: "#e6bd62", face: "smile", emblem: "buttons", emblemColor: "#f7e3a8", arms: "#f3efe4" },
   dash: { skin: S.deep, torso: "#2fa866", legs: "#ffffff", trim: "#ffffff", hat: "cap", hatColor: "#2fa866", face: "grin", emblem: "bolt" },
+  // the Monsoon League: our own superheroes
+  tiger: { skin: S.brown, torso: "#1d3b33", legs: "#14261f", trim: "#f08a24", hat: "tiger", hatColor: "#f08a24", face: "stern", emblem: "paw", cape: "#0f5c46", gloves: "#f08a24", shoes: "#f08a24", pads: "#f08a24", mask: "#17110d" },
+  kingfisher: { skin: S.tan, torso: "#1256a8", legs: "#0e2f63", trim: "#ff8a2b", hat: "crest", hatColor: "#1a78d6", face: "smile", emblem: "feather", cape: "#19b3c9", gloves: "#ff8a2b", shoes: "#ff8a2b", pads: "#19b3c9", mask: "#0b2347" },
+  rani: { skin: S.brown, torso: "#d81e6b", legs: "#5b1a78", trim: "#ffd23f", hat: "garland", hatColor: "#1a1012", face: "grin", emblem: "flower", cape: "#16a37b", gloves: "#ffd23f", shoes: "#ffd23f", pads: "#ffd23f", mask: "#5b1a78" },
+  clockwork: { skin: S.light, torso: "#7a4b1e", legs: "#33261b", trim: "#e0a83a", hat: "tophat", hatColor: "#33261b", face: "stern", emblem: "gear", gloves: "#e0a83a", shoes: "#5a3716", pads: "#e0a83a", beard: "#3a2517" },
+  nodi: { skin: S.deep, torso: "#e8f4f4", legs: "#147d8c", trim: "#2cc6d2", hat: "wave", hatColor: "#2cc6d2", face: "smile", emblem: "waves", cape: "#147d8c", gloves: "#147d8c", shoes: "#147d8c", pads: "#2cc6d2", mask: "#0d4752" },
 } satisfies Record<string, FigureSpec>;
 
 export type FigureKey = keyof typeof FIGURES;

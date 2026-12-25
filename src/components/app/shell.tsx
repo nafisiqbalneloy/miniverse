@@ -31,7 +31,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="min-h-dvh pb-20 md:pb-0">
       <header className="sticky top-0 z-30 border-b bg-background">
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-1 px-4 sm:px-8">
-          <Logo href="/dashboard" className="mr-auto text-primary md:mr-6 [&>span]:text-foreground" />
+          <Logo href="/dashboard" className="mr-auto md:mr-6" />
           <nav aria-label="Main" className="mr-auto hidden gap-1 md:flex">
             {nav.map((n) => (
               <Link key={n.href} href={n.href} aria-current={on(n.href) ? "page" : undefined} className={cn("relative flex h-11 items-center rounded-md px-3 font-medium text-muted-foreground hover:text-foreground lg:px-4", on(n.href) && "bg-secondary text-foreground")}>
