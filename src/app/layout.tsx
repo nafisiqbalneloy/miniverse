@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import "@fontsource-variable/rubik";
-import "@fontsource/shrikhand";
+import "@fontsource-variable/pixelify-sans";
 import { Toaster } from "sonner";
 import { ThemeProvider } from "@/components/theme-provider";
 import { StoreProvider } from "@/lib/store";

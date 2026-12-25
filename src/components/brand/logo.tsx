@@ -14,7 +14,7 @@ export function Lockup({ size = 34 }: { size?: number }) {
   return (
     <span className="inline-flex items-center" style={{ gap: size * 0.28 }}>
       <Mark size={size} />
-      <span className="leading-none font-extrabold tracking-[-0.045em]" style={{ fontSize: size * 0.72 }}>miniverse</span>
+      <span className="font-retro leading-none" style={{ fontSize: size * 0.8 }}>miniverse</span>
     </span>
   );
 }

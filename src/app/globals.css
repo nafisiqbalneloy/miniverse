@@ -14,7 +14,7 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: "Rubik Variable", "Rubik", ui-sans-serif, system-ui, sans-serif;
-  --font-retro: "Shrikhand", "Rubik Variable", sans-serif;
+  --font-retro: "Pixelify Sans Variable", "Rubik Variable", sans-serif;
   --color-wall: var(--wall);
   --color-board: var(--board);
   --color-sun: var(--sun);
@@ -63,57 +63,57 @@
 }
 
 :root {
-  --radius: 18px;
+  --radius: 8px;
   --background: #ffffff;
   --foreground: #0a0f2c;
   --card: #ffffff;
   --card-foreground: #0a0f2c;
   --popover: #ffffff;
   --popover-foreground: #0a0f2c;
-  --primary: #2340ff; /* display-case felt */
+  --primary: #1f5eff; /* display-case felt */
   --primary-foreground: #ffffff;
-  --brand-text: #1c33d6;
-  --wall: #e4e9ff; /* back wall of a shelf */
-  --board: #2340ff; /* the shelf board */
+  --brand-text: #1547cc;
+  --wall: #d5e6ff; /* back wall of a shelf */
+  --board: #1f5eff; /* the shelf board */
   --sun: #ffd93b;
   --coral: #f23c2e;
-  --secondary: #e4e9ff;
+  --secondary: #d5e6ff;
   --secondary-foreground: #0a0f2c;
-  --muted: #f1f4ff;
+  --muted: #edf4ff;
   --muted-foreground: #4b5580;
-  --accent: #e4e9ff;
+  --accent: #d5e6ff;
   --accent-foreground: #0a0f2c;
   --destructive: #b3261e;
-  --success: #2340ff;
+  --success: #1f5eff;
   --border: #cfd7f7;
   --input: #9aa7dc;
-  --ring: #2340ff;
+  --ring: #1f5eff;
 }
 
 .dark {
-  --background: #0a0f2c;
+  --background: #0b2170;
   --foreground: #f3f5ff;
-  --card: #121a42;
+  --card: #12308f;
   --card-foreground: #f3f5ff;
-  --popover: #151e4c;
+  --popover: #12308f;
   --popover-foreground: #f3f5ff;
   --primary: #ffd93b;
   --primary-foreground: #0a0f2c;
   --brand-text: #ffe06a;
-  --wall: #151e4c;
-  --board: #2f4bff;
+  --wall: #1338a8;
+  --board: #4d9bff;
   --sun: #ffd93b;
   --coral: #ff5a4a;
-  --secondary: #1f2a62;
+  --secondary: #1d45bd;
   --secondary-foreground: #f3f5ff;
-  --muted: #151e4c;
-  --muted-foreground: #aeb9ea;
-  --accent: #1f2a62;
+  --muted: #12308f;
+  --muted-foreground: #bdd3ff;
+  --accent: #1d45bd;
   --accent-foreground: #f3f5ff;
   --destructive: #ff8f85;
   --success: #ffd93b;
-  --border: #2a3673;
-  --input: #4a59a6;
+  --border: #2b55cc;
+  --input: #5f8cf0;
   --ring: #ffe06a;
 }
 
@@ -122,6 +122,7 @@
   html { @apply font-sans; scroll-padding-top: 5rem; }
   body { @apply bg-background text-foreground; overflow-x: clip; }
   h1, h2, h3 { text-wrap: balance; }
+  h1, h2, h3, button, nav, label, legend, select, dt, .shelf-tag, .sign, .font-retro, a { font-family: var(--font-retro); letter-spacing: 0; font-variant-ligatures: none; }
   button { cursor: pointer; }
   :focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
   ::selection { background: var(--sun); color: #070b20; }
@@ -149,7 +150,7 @@
   padding: 3px 8px; border-radius: 3px; background: #fff8de; color: #070b20; font-size: 13px; font-weight: 500; line-height: 18px;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-.shelf-note { position: relative; z-index: 1; padding: 8px 8px 24px; font-size: 14px; line-height: 20px; color: var(--muted-foreground); }
+.shelf-note { font-family: "Rubik Variable", sans-serif; position: relative; z-index: 1; padding: 8px 8px 24px; font-size: 14px; line-height: 20px; color: var(--muted-foreground); }
 .shelf-note::before { content: ""; position: absolute; z-index: -1; left: 0; top: 0; width: 200vw; height: 100%; background: var(--background); }
 }
 .wanted { filter: brightness(0) opacity(0.2); }
@@ -158,17 +159,17 @@
 /* ---------------- Film light ---------------- */
 /* every shelf place has its own warm lamp from behind */
 .dark .shelf .shelf-stand, .dark.shelf .shelf-stand {
-  background: radial-gradient(58% 72% at 50% 88%, #5a74ff80, #2f4bff33 52%, transparent 78%);
+  background: radial-gradient(58% 72% at 50% 88%, #7db8ff80, #4d9bff40 52%, transparent 78%);
 }
-.scene { position: relative; isolation: isolate; background: radial-gradient(70% 90% at 50% 100%, #4a66ff, #2340ff 45%, #1a2fd6); }
+.scene { position: relative; isolation: isolate; background: #1f5eff; }
 /* ---------------- The street ---------------- */
-.street { position: relative; isolation: isolate; background: linear-gradient(#070b22, #141f66 52%, #3550e6 74%, #0a1030 74%, #070b22); overflow: hidden; }
+.street { position: relative; isolation: isolate; background: linear-gradient(#081a5c, #1541c4 52%, #4d9bff 74%, #0a2068 74%, #081a5c); overflow: hidden; }
 .street-moon { position: absolute; z-index: -2; right: 9%; top: 20px; width: 150px; aspect-ratio: 1; border-radius: 50%; background: linear-gradient(#ffe68c, #ffd027); box-shadow: 0 0 110px 20px #ffd12b59; }
-.street-far { position: absolute; z-index: -1; inset: auto 0 26%; height: 46%; background: #0b1238;
+.street-far { position: absolute; z-index: -1; inset: auto 0 26%; height: 46%; background: #0a2475;
   clip-path: polygon(0 60%, 6% 60%, 6% 38%, 13% 38%, 13% 52%, 19% 52%, 19% 20%, 27% 20%, 27% 58%, 34% 58%, 34% 34%, 41% 34%, 41% 10%, 44% 10%, 44% 34%, 50% 34%, 50% 62%, 58% 62%, 58% 28%, 66% 28%, 66% 48%, 73% 48%, 73% 16%, 81% 16%, 81% 54%, 88% 54%, 88% 36%, 95% 36%, 95% 58%, 100% 58%, 100% 100%, 0 100%); }
 .house { position: relative; display: flex; flex-direction: column; color: #fffae6; background: linear-gradient(90deg, #00000055, transparent 12% 88%, #00000055), var(--w); box-shadow: 0 0 0 1px #00000080; }
 .house::before { content: ""; position: absolute; left: -8px; right: -8px; top: -12px; height: 14px; background: color-mix(in oklab, var(--w), black 45%); }
-.sign { font-weight: 800; letter-spacing: -0.02em; color: #fff1bd; text-shadow: 0 0 6px #ffd745, 0 0 22px #ffce1c, 0 0 46px #ffca0a; }
+.sign { font-weight: 700; color: #fff1bd; text-shadow: 0 0 6px #ffd745, 0 0 22px #ffce1c, 0 0 46px #ffca0a; }
 .glass { position: relative; border: 9px solid #03050f; background: radial-gradient(80% 60% at 50% 0, #fff3b8, transparent), linear-gradient(#ffd93b, #f0921f); transition: filter 500ms; }
 .glass::after { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; background: linear-gradient(115deg, transparent 32%, #ffffff1f 33% 41%, transparent 42% 47%, #ffffff14 48% 51%, transparent 52%); }
 .note { background: #ffeca8; color: #0a0f2c; padding: 10px 12px; font-size: 14px; line-height: 1.35; box-shadow: 0 6px 14px #0007; }
@@ -190,9 +191,13 @@
 .set[data-b="moon"] .actor { filter: brightness(0.8) hue-rotate(-8deg); }
 @media (prefers-reduced-motion: no-preference) { @keyframes fall { to { transform: translate(-16px, 72px); } } .set-rain { animation: fall 420ms linear infinite; } }
 
+/* buttons look like a brick pressed from above */
+[data-slot="button"], .brick { box-shadow: inset 0 -4px 0 #0000002e; }
+[data-slot="button"]:active, .brick:active { box-shadow: inset 0 2px 0 #0000002e; }
+
 /* ---------------- Retro front page ---------------- */
-.font-retro { font-weight: 400; letter-spacing: -0.01em; }
-:root { --band: clamp(15px, 2.5vw, 34px); }
+.font-retro { font-weight: 700; letter-spacing: 0; }
+:root { --font-retro: "Pixelify Sans Variable", "Rubik Variable", sans-serif; --band: clamp(15px, 2.5vw, 34px); }
 .bands { position: absolute; z-index: 0; left: -10vw; right: clamp(10px, 4vw, 70px); top: -40vh; bottom: 0; --r: calc(var(--band) * 9); }
 .bands div { height: 100%; border: 0 solid; border-width: 0 var(--band) var(--band) 0; border-bottom-right-radius: var(--r); }
 .bands > div > div { border-bottom-right-radius: calc(var(--r) - var(--band)); }

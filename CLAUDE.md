@@ -18,15 +18,15 @@ Seed demo data for a demo account. A few tests (series completion). Lint and typ
 
 ## Design system (redesign, blue and yellow, waiting for the owner's OK)
 Idea: a toy-shop display shelf. The mood is a clear blue night with yellow lit windows. Figures stand on a bright blue shelf board with their name on a shelf-edge label. Missing or wanted figures are shadows.
-- Landing page: keep it minimal and retro (owner asked). One headline, one button, one 3D figure on 70s colour bands, three flat panels, short footer. Do not add sections.
-- Fonts: Shrikhand (`font-retro`) for page titles, Rubik for everything else. Colours are tokens in `src/app/globals.css`: night blue, ultramarine, signal yellow, a little red. Dark is the default; the landing page is always yellow.
+- Landing page: keep it minimal and retro (owner asked). One headline, one button, one 3D figure on colour bands, three flat panels, short footer. Do not add sections.
+- Fonts: Pixelify Sans (`font-retro`, blocky pixel letters, owner asked) for titles, buttons, menus and labels; Rubik for sentences. The landing headline is made of bricks (`brick-text.tsx`). Colours are tokens in `src/app/globals.css`: blues everywhere, yellow for actions and light. Dark is the default; the landing page is always blue.
 - The 3D figures are our own design: `src/lib/figure/` (specs, builder, lights). `scripts/render-figures.mjs` draws them to `public/figures/`. Never copy LEGO's figure shape or real characters.
 - Not a photo feed. Owner said "don't make it like another Instagram": no feed, no round avatars, no follower counts, no hearts. Instead: the street (each collector is a lit window), lamps instead of likes, knocking instead of friend requests, notes on the glass instead of comments, film scenes made from your own figures, and a swap table for trades.
 - Screens live in `src/components/screens/`; files in `src/app/` are thin wrappers.
 - `src/lib/store.tsx` holds sample data in memory (`src/lib/demo.ts`). The backend step replaces its insides and keeps the same function names.
 
 ## Backend plan (not started)
-Supabase goes away: Neon (Postgres), Better Auth (login), Cloudflare R2 (photos), Vercel (hosting). `src/lib/supabase`, `src/lib/minifigs`, `src/app/auth`, `src/app/export` and `supabase/` are old and unused by the new screens. Until then there is no real login and pages are open.
+Supabase goes away: Neon (Postgres), Better Auth (login), Cloudflare R2 (photos), Vercel (hosting). `src/lib/supabase`, `src/lib/minifigs` and `supabase/` are old and unused by the new screens. Until then there is no real login and pages are open.
 
 ## Phase 2 (do NOT build yet)
 Camera/upload button that identifies a minifig with an AI model. Keep a `src/lib/identify/` folder with a typed interface ready.
