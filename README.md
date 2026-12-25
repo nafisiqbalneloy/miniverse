@@ -1,5 +1,7 @@
 # MiniVerse
 
+> `redesign-frontend` branch: new design with sample data only. Nothing is saved yet, and no database is needed to run it (`npm install`, `npm run dev`). The Supabase notes below describe the old version and will change when the new backend is added.
+
 A collection tracker for minifigure collectors. Log what you own, what you want and what you paid. See each series fill up, and share a public page if you like.
 
 Built with Next.js (App Router), TypeScript, Tailwind, shadcn/ui, Supabase (auth, Postgres with row-level security, photo storage) and Vercel. Free tiers only.

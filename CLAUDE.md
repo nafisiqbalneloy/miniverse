@@ -16,16 +16,15 @@ Next.js App Router, TypeScript, Tailwind, shadcn/ui, Supabase (auth email + Goog
 8. SEO: titles, meta, Open Graph image, favicon.
 Seed demo data for a demo account. A few tests (series completion). Lint and typecheck must pass.
 
-## Design system (approved)
-Name: MiniVerse. Quiet, dense, Linear/Vercel-quality, with a pixel-art identity like the Claude Code mascot.
-- Fonts via next/font: Geist Sans (UI), Geist Mono (numbers, prices), Pixelify Sans (logo, big headings, stat numbers only).
-- Neutral base plus one clay-orange accent: light #D97757, dark #E8895F. Light bg #FAFAF9, surface #FFFFFF, border #E7E5E4, text #1C1917, muted #78716C. Dark bg #0C0C0B, surface #141413, border #262624, text #F5F5F4, muted #A8A29E.
-- 4px spacing base. Radius 6 (inputs/buttons), 10 (cards), 999 (pills). Almost no shadows.
-- Pixel details: custom SVG mascot and logo, notched corners on key cards, faint dot-grid background, generated pixel-art placeholder for figures without photos. No emoji.
-- Motion: 120-180ms only, respect reduced motion. Light and dark mode both designed carefully.
-- Banned: purple/blue gradient hero, glassmorphism, generic "future of" copy, everything centered, LEGO logos or branding.
-- Landing: left-aligned, short, collector-specific, with a live interactive demo table instead of feature cards.
-- App shell: sidebar, Cmd/Ctrl+K command palette, skeleton loading, toasts, real empty states, fully responsive and accessible.
+## Design system (redesign, waiting for the owner's OK)
+Idea: a toy-shop display shelf. Figures stand on a green shelf board with their name on a shelf-edge label. Missing or wanted figures are shadows.
+- Font: Rubik only (heavy for headings). Colours are tokens in `src/app/globals.css`: felt green, sun yellow, coral for likes, ink text, pale green wall. Light and dark.
+- The 3D figures are our own design: `src/lib/figure/` (specs, builder, lights). `scripts/render-figures.mjs` draws them to `public/figures/`. Never copy LEGO's figure shape or real characters.
+- Screens live in `src/components/screens/`; files in `src/app/` are thin wrappers.
+- `src/lib/store.tsx` holds sample data in memory (`src/lib/demo.ts`). The backend step replaces its insides and keeps the same function names.
+
+## Backend plan (not started)
+Supabase goes away: Neon (Postgres), Better Auth (login), Cloudflare R2 (photos), Vercel (hosting). `src/lib/supabase`, `src/lib/minifigs`, `src/app/auth`, `src/app/export` and `supabase/` are old and unused by the new screens. Until then there is no real login and pages are open.
 
 ## Phase 2 (do NOT build yet)
 Camera/upload button that identifies a minifig with an AI model. Keep a `src/lib/identify/` folder with a typed interface ready.

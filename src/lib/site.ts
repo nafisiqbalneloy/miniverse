@@ -3,4 +3,4 @@ export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3
 
 export const SITE_NAME = "MiniVerse";
 export const SITE_DESCRIPTION =
-  "MiniVerse is a collection tracker for minifigure collectors. See what you own, what's missing, and what you've spent.";
+  "MiniVerse is a shelf and a community for minifigure collectors. Show your figures, finish your series and meet other collectors.";
