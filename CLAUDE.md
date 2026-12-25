@@ -11,6 +11,7 @@ Idea: a toy-shop display shelf. The mood is a clear blue night with yellow lit w
 - Fonts: Pixelify Sans (`font-retro`, blocky pixel letters, owner asked) for titles, buttons, menus and labels; Rubik for sentences. The landing headline is made of bricks (`brick-text.tsx`). Colours are tokens in `src/app/globals.css`: blues everywhere, yellow for actions and light. Dark is the default; the landing page is always blue.
 - The 3D figures are our own design: `src/lib/figure/` (specs, builder, lights). `scripts/render-figures.mjs` draws them to `public/figures/`. Never copy LEGO's figure shape or real characters.
 - Not a photo feed. Owner said "don't make it like another Instagram": no feed, no round avatars, no follower counts, no hearts. Instead: the street (each collector is a lit window), lamps instead of likes, knocking instead of friend requests, notes on the glass instead of comments, film scenes made from your own figures, and a swap table for trades.
+- After changing code run `npm run format` (Prettier). README pictures are in `docs/screenshots/`.
 - Screens live in `src/components/screens/`; files in `src/app/` are thin wrappers.
 - `src/lib/store.tsx` is what screens use: it shows a change at once, calls a server action, and takes it back with a message if saving fails.
 
