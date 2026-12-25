@@ -27,4 +27,4 @@ Idea: a toy-shop display shelf. The mood is a clear blue night with yellow lit w
 ## Phase 2 (do NOT build yet)
 Camera/upload button that identifies a minifig with an AI model. Keep a `src/lib/identify/` folder with a typed interface ready.
 
-Commit trailer: `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`
+Commits: always authored as the owner, `Nafis Iqbal Neloy <162834266+nafisiqbalneloy@users.noreply.github.com>`, with no Claude co-author line (owner asked).
