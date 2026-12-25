@@ -1,33 +1,31 @@
 # MiniVerse
 
-> This is a design preview with sample data only. There is no real login and nothing is saved yet, so no database or keys are needed to run it (`npm install`, `npm run dev`). The Supabase notes below describe the old version, kept on the `old-version` branch, and will change when the new backend is added.
+A home for minifigure collectors. Put your figures on a shelf with your own photos, see what each series is missing, visit other collectors' windows, make film scenes and swap figures.
 
-A collection tracker for minifigure collectors. Log what you own, what you want and what you paid. See each series fill up, and share a public page if you like.
+Live: https://miniverse-amber.vercel.app
 
-Built with Next.js (App Router), TypeScript, Tailwind, shadcn/ui, Supabase (auth, Postgres with row-level security, photo storage) and Vercel. Free tiers only.
+Built with Next.js (App Router), TypeScript, Tailwind, Better Auth (login), Neon Postgres (data and photos) and Vercel (hosting). Free plans only.
 
 ## What it does
 
-- Sign up and log in with email (Google is wired up, see "Turn on Google sign-in").
-- Add, edit and delete figures with a photo, status (owned, wishlist, duplicate for trade), condition and price.
-- Collection page with grid and table views, search, filters, sorting and pagination.
-- Series page: enter your own series and totals, see "9/12" and which figures are missing.
-- Dashboard: owned, wishlist, total spent, recently added, most valuable.
-- Optional public profile at `/u/your-username` (off by default; prices and notes are never shown).
-- Export everything as CSV or JSON from Settings.
-- Every user can only ever see their own data (row-level security in the database).
+- Sign up and log in with email and a password.
+- Add, edit and remove figures with a photo, status, condition, price and a story. You choose if others see the price.
+- Make your own series (any name, any total) and see how many are left to find.
+- The street: every collector has a window. Light a lamp, knock to become friends, leave a note.
+- Scenes: stage your own figures in front of a backdrop.
+- Swaps: offer one of yours for one of theirs. When they agree, the figures change shelves.
+- Settings: profile, username, currency, close your window, delete your account.
 
 ## Run it on your computer
 
-You need Node.js 20 or newer.
+You need Node.js 20 or newer and a Postgres database (a free Neon one is fine).
 
 ```bash
 npm install
-cp .env.example .env.local     # then fill in the values, see below
+cp .env.example .env.local     # then fill in DATABASE_URL
+node --env-file=.env.local scripts/migrate.mjs   # makes the tables
 npm run dev                    # opens on http://localhost:3000
 ```
-
-Useful commands:
 
 | Command | What it does |
 | --- | --- |
@@ -35,56 +33,33 @@ Useful commands:
 | `npm run lint` | Check code style |
 | `npm run typecheck` | Check types |
 | `npm test` | Run the tests |
-| `npm run build` | Make the production build |
-| `npm run seed` | Fill a demo account with sample figures (needs the service role key) |
+| `npm run build` | Make the tables, then the production build |
 
-## Set up Supabase (the database)
+Never commit `.env.local`. Only `.env.example` is tracked.
 
-1. Create a free project at [supabase.com](https://supabase.com).
-2. Open **SQL Editor**, paste the whole of `supabase/schema.sql`, and run it. It is safe to run again.
-3. Open **Project Settings -> API** and copy the project URL and the publishable (anon) key into `.env.local`:
+## How it goes live
 
-   ```
-   NEXT_PUBLIC_SUPABASE_URL=...
-   NEXT_PUBLIC_SUPABASE_ANON_KEY=...
-   NEXT_PUBLIC_SITE_URL=http://localhost:3000
-   ```
-
-4. Never commit `.env.local`. Only `.env.example` is tracked.
-
-The `SUPABASE_SERVICE_ROLE_KEY` is only for `npm run seed`. It bypasses all security rules, so keep it on your computer and never add it to Vercel.
-
-## Deploy to Vercel
-
-1. Push this repository to GitHub.
-2. On [vercel.com](https://vercel.com) choose **Add New -> Project** and import the repository. Vercel detects Next.js by itself.
-3. Under **Environment Variables** add:
-   - `NEXT_PUBLIC_SUPABASE_URL`
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-   - `NEXT_PUBLIC_SITE_URL` set to your final address, for example `https://miniverse.vercel.app`
-4. Click **Deploy**.
-5. In Supabase open **Authentication -> URL Configuration**. Set **Site URL** to your Vercel address and add `https://your-address/auth/callback` to **Redirect URLs**.
-6. Before real people use it, open **Authentication -> Providers -> Email** and turn **Confirm email** ON.
-
-## Turn on Google sign-in
-
-1. In Google Cloud Console create an OAuth client (type: Web application).
-2. Add the callback URL shown in Supabase under **Authentication -> Providers -> Google** as an authorised redirect URI.
-3. Paste the client ID and secret into that Supabase page and enable the provider.
+1. You push to the `main` branch on GitHub.
+2. Vercel sees the push and builds the site. The build first runs `db/schema.sql`, so new tables appear by themselves.
+3. Neon holds the data. Its Vercel integration gives the site `DATABASE_URL`, so nobody has to copy a key.
 
 ## How it is organised
 
 ```
-src/app            pages: landing, (auth), (app) signed-in area, u/[username], export
-src/components     UI: app shell, minifigs, series, settings, landing, brand
-src/lib            logic: validation (zod), data queries and server actions,
-                   series completion, dashboard stats, export, Supabase clients
-src/lib/identify   Phase 2: typed interface for AI figure identification (not built yet)
-supabase/          schema.sql (tables, security rules, storage)
-scripts/           seed-demo.ts
+db/schema.sql        the tables
+src/app              pages, login route, photo route
+src/components       screens and parts
+src/lib/store.tsx    what the screens read and change (shows a change at once, then saves it)
+src/lib/server       runs only on the server:
+  auth.ts              login
+  world.ts             everything that is read, with the privacy rules
+  actions.ts           everything that is changed, with the ownership checks
+src/lib/identify     later: AI figure identification (not built yet)
 ```
 
-Security notes: the database enforces who can read and write what (row-level security). Photos live in a private bucket and are shown through short-lived signed links. Public profiles are served only through two database functions that never return price or notes.
+Security notes: `world.ts` is the only place figures leave the database. Private prices and notes go only to their owner, and a closed window sends only the collector's name and profile. Every action checks who is asking and what they own.
+
+Not there yet: password reset by email, Google login, tools for reporting or blocking people.
 
 ## Not affiliated
 
