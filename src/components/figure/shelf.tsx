@@ -14,7 +14,7 @@ export function Figure({ fig, className, alt = "" }: { fig: Pick<Fig, "figure" |
 
 export function Avatar({ figure, size = 40, className }: { figure: FigureKey; size?: number; className?: string }) {
   return (
-    <span className={cn("relative block shrink-0 overflow-hidden rounded-full bg-sun", className)} style={{ width: size, height: size }}>
+    <span className={cn("relative block shrink-0 overflow-hidden rounded-md bg-sun", className)} style={{ width: size, height: size }}>
       <img src={figureSrc(figure)} alt="" className="absolute max-w-none" style={{ width: size * 1.75, left: -size * 0.37, top: -size * 0.5 }} />
     </span>
   );

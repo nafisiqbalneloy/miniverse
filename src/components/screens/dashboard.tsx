@@ -1,20 +1,26 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { FigureDialog, FriendButton, PostCard, SeriesBox, useTag } from "@/components/app/pieces";
+import { FigureDialog, FriendButton, SeriesBox, useTag } from "@/components/app/pieces";
 import { H1, H2 } from "@/components/app/shell";
 import { Avatar, Shelf, ShelfItem } from "@/components/figure/shelf";
+import { FilmSet } from "@/components/scene/film-set";
 import { Button } from "@/components/ui/button";
+import { ME } from "@/lib/demo";
 import { useStore } from "@/lib/store";
+import { cn } from "@/lib/utils";
+
+import { Offer } from "./swap";
 
 const more = "font-semibold text-brand-text underline underline-offset-4";
 export function DashboardScreen() {
-  const { me, myFigs, mySeries, users, friends, posts, money, setFriend } = useStore();
+  const { me, myFigs, mySeries, users, friends, swaps, scenes, figs, money, setFriend } = useStore();
   const [open, setOpen] = useState<string | null>(null);
   const tag = useTag();
   const have = myFigs.filter((f) => f.status !== "wishlist");
   const want = myFigs.length - have.length;
   const spent = have.reduce((n, f) => n + (f.price ?? 0), 0);
+  const offer = swaps.find((w) => w.from !== ME && w.state === "open");
   const asks = users.filter((u) => friends[u.id] === "incoming");
   return (
     <div className="space-y-12">
@@ -32,14 +38,13 @@ export function DashboardScreen() {
       </section>
       <section className="grid gap-10 lg:grid-cols-[1.5fr_1fr]">
         <div>
-          <div className="mb-4 flex items-baseline justify-between"><h2 className={H2}>From your friends</h2><Link href="/community" className={more}>Open community</Link></div>
-          <PostCard post={posts.find((p) => p.userId !== "me")!} onOpen={setOpen} />
+          {offer ? <><h2 className={cn(H2, "mb-4")}>On your swap table</h2><Offer swap={offer} /></> : <><div className="mb-4 flex items-baseline justify-between"><h2 className={H2}>Playing on the street</h2><Link href="/street" className={more}>Go there</Link></div><div className="@container"><FilmSet {...scenes.find((c) => c.userId !== ME)!} figs={figs} /></div></>}
         </div>
         <div>
-          <h2 className={H2}>Friend requests</h2>
-          {asks.length === 0 ? <p className="mt-3 text-muted-foreground">No requests right now. Find collectors in the community.</p> : asks.map((u) => (
+          <h2 className={H2}>At your door</h2>
+          {asks.length === 0 ? <p className="mt-3 text-muted-foreground">Nobody is knocking right now. Go and knock on the street.</p> : asks.map((u) => (
             <div key={u.id} className="mt-4 rounded-lg bg-wall p-4">
-              <Link href={`/u/${u.username}`} className="flex items-center gap-3"><Avatar figure={u.avatar} size={52} /><span><b>{u.name}</b><span className="block text-muted-foreground">{u.bio}</span></span></Link>
+              <Link href={`/u/${u.username}`} className="flex items-center gap-3"><Avatar figure={u.avatar} size={52} /><span><b>{u.name}</b><span className="block text-muted-foreground">knocked. {u.bio}</span></span></Link>
               <div className="mt-4 flex gap-2"><FriendButton userId={u.id} /><Button variant="ghost" onClick={() => setFriend(u.id, "none")}>Not now</Button></div>
             </div>
           ))}

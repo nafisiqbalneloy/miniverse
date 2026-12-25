@@ -1,5 +1,5 @@
 "use client";
-import { Home, Layers, LibraryBig, Moon, Plus, Settings, Sun, User, Users } from "lucide-react";
+import { Clapperboard, Home, Layers, LibraryBig, Lightbulb, Moon, Plus, Settings, Store, Sun } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
@@ -16,9 +16,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const nav = [
     { href: "/dashboard", label: "Home", icon: Home },
     { href: "/collection", label: "Collection", icon: LibraryBig },
-    { href: "/series", label: "Series", icon: Layers },
-    { href: "/community", label: "Community", icon: Users, dot: asks },
-    { href: `/u/${me.username}`, label: "Profile", icon: User },
+    { href: "/series", label: "Series", icon: Layers, wide: true },
+    { href: "/scenes", label: "Scenes", icon: Clapperboard },
+    { href: "/street", label: "Street", icon: Store, dot: asks },
+    { href: `/u/${me.username}`, label: "My window", icon: Lightbulb },
   ];
   const on = (h: string) => path === h || path.startsWith(`${h}/`);
   const tools = (
@@ -46,7 +47,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </header>
       <main className="mx-auto max-w-7xl px-4 py-7 sm:px-8 lg:py-10">{children}</main>
       <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t bg-background md:hidden">
-        {nav.map((n) => (
+        {nav.filter((n) => !n.wide).map((n) => (
           <Link key={n.href} href={n.href} aria-current={on(n.href) ? "page" : undefined} className={cn("relative flex h-16 flex-col items-center justify-center gap-1 text-xs font-medium text-muted-foreground", on(n.href) && "text-primary")}>
             <n.icon className="size-6" aria-hidden />{n.label}
             {!!n.dot && <span className="absolute top-2 left-1/2 ml-1.5 grid size-4.5 place-items-center rounded-full bg-coral text-[11px] font-bold text-ink">{n.dot}</span>}

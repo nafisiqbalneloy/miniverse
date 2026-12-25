@@ -44,11 +44,11 @@ export function Hero() {
             Give every minifig a place to stand.
           </h1>
           <p className="mt-5 max-w-lg text-lg leading-relaxed text-white/90 lg:mt-7 lg:text-xl">
-            Put your collection on a shelf the whole world can visit. Add photos, finish your series and meet people who collect the same things.
+            Put your figures in a lit window on a street full of collectors. Finish your series, swap your spares and shoot your own film scenes.
           </p>
           <div className="mt-6 flex flex-wrap gap-3 lg:mt-9">
             <Link href="/signup" className="inline-flex h-13 items-center rounded-lg bg-sun px-4 sm:px-6 text-base font-semibold text-ink hover:bg-[#ffa566]">Start your shelf</Link>
-            <a href="#shelf" className="inline-flex h-13 items-center rounded-lg border-2 border-white/60 px-4 sm:px-6 text-base font-semibold hover:bg-white/10">See how it works</a>
+            <a href="#scenes" className="inline-flex h-13 items-center rounded-lg border-2 border-white/60 px-4 sm:px-6 text-base font-semibold hover:bg-white/10">Shoot a scene</a>
           </div>
         </div>
         <div className="shelf-stand relative isolate min-h-88 after:!w-56 sm:min-h-112">

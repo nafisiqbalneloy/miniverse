@@ -1,44 +1,53 @@
 "use client";
-import { Heart, Pencil } from "lucide-react";
+import { Pencil } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { FigureDialog, FriendButton, SeriesBox, useTag } from "@/components/app/pieces";
 import { H2 } from "@/components/app/shell";
-import { Avatar, Shelf, ShelfItem } from "@/components/figure/shelf";
+import { Shelf, ShelfItem } from "@/components/figure/shelf";
+import { FilmSet } from "@/components/scene/film-set";
+import { Glass, LampButton } from "@/components/street/house";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { ME } from "@/lib/demo";
 import { useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
+const TILT = ["-rotate-2", "rotate-1", "-rotate-1", "rotate-2"];
 export function ProfileScreen({ username }: { username: string }) {
-  const { users, figs, series, following, follow, likedShelves, likeShelf } = useStore();
+  const { users, figs, series, scenes, notes, addNote, lit } = useStore();
   const [open, setOpen] = useState<string | null>(null);
+  const [text, setText] = useState("");
   const tag = useTag();
   const u = users.find((x) => x.username === username);
-  if (!u) return <div><h1 className="text-3xl font-extrabold">No collector here</h1><p className="mt-2 mb-6 text-muted-foreground">Check the username, or look for them in the community.</p><Link href="/community" className={buttonVariants()}>Find collectors</Link></div>;
+  if (!u) return <div><h1 className="text-3xl font-extrabold">This window is dark</h1><p className="mt-2 mb-6 text-muted-foreground">No collector has that name. Check the spelling, or look along the street.</p><Link href="/street" className={buttonVariants()}>Go to the street</Link></div>;
   const mine = u.id === ME;
   const list = figs.filter((f) => f.ownerId === u.id);
   const sets = series.filter((s) => s.ownerId === u.id);
-  const liked = likedShelves.includes(u.id);
-  const fol = following.includes(u.id);
+  const films = scenes.filter((c) => c.userId === u.id);
+  const on = lit.includes(u.id);
+  const lamps = u.lamps + (on ? 1 : 0);
+  const stuck = notes.filter((n) => n.on === u.id);
   return (
     <div className="space-y-12">
-      <section className="flex flex-col gap-6 rounded-xl bg-[radial-gradient(90%_160%_at_12%_110%,#d9500f,#5b220a_45%,#1a0d06_80%)] p-6 text-white sm:flex-row sm:items-center sm:p-9">
-        <Avatar figure={u.avatar} size={132} className="ring-6 ring-white/20" />
-        <div className="flex-1">
-          <h1 className="text-[clamp(2.4rem,5vw,3.8rem)] leading-none font-extrabold tracking-[-0.03em]">{u.name}</h1>
-          <p className="mt-2 text-white/80">@{u.username}</p>
-          <p className="mt-3 max-w-lg text-lg">{u.bio}</p>
-          <p className="mt-4 flex flex-wrap gap-x-6 gap-y-1"><span><b>{list.filter((f) => f.status !== "wishlist").length}</b> figures</span><span><b>{u.followers + (fol && !mine ? 1 : 0)}</b> followers</span><span><b>{u.collectionLikes + (liked ? 1 : 0)}</b> shelf likes</span></p>
-        </div>
-        <div className="flex flex-wrap gap-2 sm:max-w-48 sm:flex-col sm:items-stretch [&>*]:bg-white [&>*]:text-ink [&>*]:hover:bg-sun">
-          {mine ? <Link href="/settings" className={buttonVariants({ variant: "secondary" })}><Pencil /> Edit profile</Link> : <>
-            <FriendButton userId={u.id} />
-            <Button variant="secondary" aria-pressed={liked} onClick={() => likeShelf(u.id)}><Heart className={cn(liked && "fill-coral text-coral")} /> {liked ? "Shelf liked" : "Like shelf"}</Button>
-            <Button variant="secondary" aria-pressed={fol} onClick={() => follow(u.id)}>{fol ? "Following" : "Follow"}</Button>
-          </>}
+      <section className="house grid gap-7 px-5 py-7 sm:px-9 lg:grid-cols-[1fr_1.35fr] lg:items-center" style={{ "--w": u.wall } as React.CSSProperties}>
+        <div className="lg:order-2"><Glass figs={list.filter((f) => f.status !== "wishlist").slice(0, 6)} lamps={lamps + (on ? 25 : 0)} className="h-80 sm:h-96" /></div>
+        <div>
+          <h1 className="sign text-[clamp(3rem,8vw,5.5rem)] leading-none">{u.name}</h1>
+          <p className="mt-4 max-w-md text-lg">{u.bio}</p>
+          <div className="mt-5 flex items-end gap-3"><span className="lamp" data-on={on || mine} /><p className="leading-tight"><b className="text-xl">{lamps}</b> lamps lit at this window</p></div>
+          <div className="mt-6 flex flex-wrap gap-2">{mine ? <Link href="/settings" className={buttonVariants()}><Pencil /> Change your sign</Link> : <><LampButton user={u} /><FriendButton userId={u.id} /></>}</div>
         </div>
       </section>
+      <section>
+        <h2 className={H2}>Notes on the glass</h2>
+        <div className="mt-5 flex flex-wrap items-start gap-4">
+          {stuck.map((n, i) => <p key={n.id} className={cn("note w-56 !text-base", TILT[i % 4])}><b className="block">{users.find((x) => x.id === n.from)?.name}</b>{n.text}</p>)}
+          {!stuck.length && <p className="text-muted-foreground">No notes yet.</p>}
+        </div>
+        {!mine && <form className="mt-6 flex max-w-lg gap-2" onSubmit={(e) => { e.preventDefault(); if (text.trim()) { addNote(u.id, text.trim()); setText(""); } }}><Input id="note" value={text} maxLength={120} onChange={(e) => setText(e.target.value)} aria-label={`Note for ${u.name}`} placeholder={`Leave ${u.name} a note`} className="h-11 text-base" /><Button type="submit" variant="secondary" disabled={!text.trim()}>Stick it on</Button></form>}
+      </section>
+      {films.length > 0 && <section><h2 className={cn(H2, "mb-4")}>{mine ? "Playing in your window" : "Playing here"}</h2><div className="grid gap-6 md:grid-cols-2">{films.map((c) => <div key={c.id} className="@container"><FilmSet {...c} figs={figs} /></div>)}</div></section>}
       <section><h2 className={cn(H2, "mb-4")}>{mine ? "Your shelf" : `${u.name}'s shelf`}</h2><Shelf>{list.map((f) => <ShelfItem key={f.id} fig={f} tag={tag(f)} onClick={() => setOpen(f.id)} />)}</Shelf></section>
       {sets.length > 0 && <section><h2 className={cn(H2, "mb-4")}>Series</h2><div className="grid gap-4 md:grid-cols-2">{sets.map((s) => <SeriesBox key={s.id} s={s} />)}</div></section>}
       <FigureDialog id={open} onClose={() => setOpen(null)} />

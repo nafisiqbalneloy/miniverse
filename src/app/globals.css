@@ -183,3 +183,32 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* ---------------- The street ---------------- */
+.street { position: relative; isolation: isolate; background: linear-gradient(#0a0503, #2a0f05 55%, #6b260a 74%, #120804 74%, #0a0503); overflow: hidden; }
+.street-moon { position: absolute; z-index: -2; right: 9%; top: 20px; width: 150px; aspect-ratio: 1; border-radius: 50%; background: linear-gradient(#ffcf8c, #ff8327); box-shadow: 0 0 110px 20px #ff7a2b59; }
+.street-far { position: absolute; z-index: -1; inset: auto 0 26%; height: 46%; background: #160905;
+  clip-path: polygon(0 60%, 6% 60%, 6% 38%, 13% 38%, 13% 52%, 19% 52%, 19% 20%, 27% 20%, 27% 58%, 34% 58%, 34% 34%, 41% 34%, 41% 10%, 44% 10%, 44% 34%, 50% 34%, 50% 62%, 58% 62%, 58% 28%, 66% 28%, 66% 48%, 73% 48%, 73% 16%, 81% 16%, 81% 54%, 88% 54%, 88% 36%, 95% 36%, 95% 58%, 100% 58%, 100% 100%, 0 100%); }
+.house { position: relative; display: flex; flex-direction: column; color: #fff1e6; background: linear-gradient(90deg, #00000055, transparent 12% 88%, #00000055), var(--w); box-shadow: 0 0 0 1px #00000080; }
+.house::before { content: ""; position: absolute; left: -8px; right: -8px; top: -12px; height: 14px; background: color-mix(in oklab, var(--w), black 45%); }
+.sign { font-weight: 800; letter-spacing: -0.02em; color: #ffe2bd; text-shadow: 0 0 6px #ff9a45, 0 0 22px #ff6a1c, 0 0 46px #ff5a0a; }
+.glass { position: relative; border: 9px solid #0d0603; background: radial-gradient(80% 60% at 50% 0, #ffd08a, transparent), linear-gradient(#e2701f, #8a3209); transition: filter 500ms; }
+.glass::after { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; background: linear-gradient(115deg, transparent 32%, #ffffff1f 33% 41%, transparent 42% 47%, #ffffff14 48% 51%, transparent 52%); }
+.note { background: #ffe9a8; color: #2a1406; padding: 10px 12px; font-size: 14px; line-height: 1.35; box-shadow: 0 6px 14px #0007; }
+.lamp { width: 30px; height: 42px; border-radius: 9px 9px 13px 13px; border: 3px solid #0d0603; background: #3a2417; transition: background 300ms, box-shadow 300ms; }
+.lamp[data-on="true"] { background: linear-gradient(#fff0c9, #ff9a3c); box-shadow: 0 0 26px 8px #ff9a3c99, 0 0 90px 30px #ff7a2b4d; }
+
+/* ---------------- Film scenes ---------------- */
+.set { position: relative; isolation: isolate; overflow: hidden; aspect-ratio: 16 / 9; color: #fff; user-select: none; }
+.set::before, .set::after { content: ""; position: absolute; z-index: 60; left: 0; right: 0; height: 7%; background: #000; }
+.set::before { top: 0; } .set::after { bottom: 0; }
+.set[data-b="sunset"] { background: radial-gradient(circle at 50% 66%, #ffd08a 0 13%, #ff8a2b 13.4% 24%, #ff8a2b66 24.5%, transparent 55%), linear-gradient(#1b0905, #7a2a0b 68%, #1a0a05 68%, #0a0402); }
+.set[data-b="rain"] { background: linear-gradient(#081419, #1d4a57 68%, #0c1c22 68%, #050c0f); }
+.set[data-b="moon"] { background: radial-gradient(circle at 74% 30%, #fff1d8 0 9%, #ffe0b04d 9.5%, transparent 34%), linear-gradient(#0d0a1c, #3a2350 68%, #120c1d 68%, #07050c); }
+.set[data-b="fire"] { background: radial-gradient(60% 60% at 50% 74%, #ffb03a, #e2420e 38%, transparent 74%), linear-gradient(#140503, #4a1105 68%, #1c0803 68%, #090201); }
+.set-rain { position: absolute; inset: -20% 0; z-index: 50; pointer-events: none; opacity: 0.4; background: repeating-linear-gradient(103deg, transparent 0 21px, #cfeef7 21px 22px, transparent 22px 37px); -webkit-mask: repeating-linear-gradient(#000 0 34px, transparent 34px 72px); mask: repeating-linear-gradient(#000 0 34px, transparent 34px 72px); }
+.actor { position: absolute; transform: translateX(-50%); touch-action: none; }
+.actor > img { height: 100%; width: auto; max-width: none; pointer-events: none; }
+.set[data-b="rain"] .actor { filter: brightness(0.82) saturate(0.85); }
+.set[data-b="moon"] .actor { filter: brightness(0.8) hue-rotate(-8deg); }
+@media (prefers-reduced-motion: no-preference) { @keyframes fall { to { transform: translate(-16px, 72px); } } .set-rain { animation: fall 420ms linear infinite; } }

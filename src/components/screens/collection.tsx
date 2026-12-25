@@ -26,7 +26,7 @@ export function CollectionScreen() {
   if (sort === "price") list.sort((a, b) => (b.price ?? -1) - (a.price ?? -1));
   return (
     <div>
-      <h1 className={H1}>Your collection</h1>
+      <div className="flex items-center justify-between gap-4"><h1 className={H1}>Your collection</h1><Link href="/series" className={buttonVariants({ variant: "secondary" })}>Series</Link></div>
       <div className="mt-6 flex flex-wrap gap-2">
         <div className="flex max-w-full overflow-x-auto rounded-lg bg-secondary p-1" role="group" aria-label="Status">
           {TABS.map(([v, t]) => <button key={v} type="button" aria-pressed={tab === v} onClick={() => setTab(v)} className={cn("h-9 shrink-0 rounded-md px-3.5 font-medium", tab === v && "bg-background shadow-xs")}>{t}</button>)}

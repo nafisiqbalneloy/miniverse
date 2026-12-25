@@ -1,11 +1,12 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- small local pictures */
 
-import { Check, Heart, Lock, UserPlus } from "lucide-react";
+import { Lock } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { Lockup, Logo } from "@/components/brand/logo";
-import { Avatar } from "@/components/figure/shelf";
+import { BACKDROPS, FilmSet } from "@/components/scene/film-set";
+import type { Actor, Backdrop } from "@/lib/demo";
 import { figureSrc, type FigureKey } from "@/lib/figure/specs";
 import { cn } from "@/lib/utils";
 import { Hero } from "./hero";
@@ -21,10 +22,10 @@ const SET: { key: FigureKey; name: string }[] = [
   { key: "kingfisher", name: "Kingfisher" }, { key: "rani", name: "Rickshaw Rani" }, { key: "tiger", name: "Monsoon Tiger" }, { key: "nodi", name: "Nodi" }, { key: "volt", name: "Volt" },
 ];
 const QUESTIONS = [
-  ["Is MiniVerse free?", "Yes. Adding figures, making series and joining the community cost nothing."],
+  ["Is MiniVerse free?", "Yes. Adding figures, making series and having a window cost nothing."],
   ["Can I collect any brand or theme?", "Yes. You name your own series, so it can be a film, a comic, a game or something you made up."],
   ["Who can see what I paid?", "Only you. Prices start private. You can choose to show the price on any single figure."],
-  ["Can I hide my shelf?", "Yes. Switch your profile to private in Settings and only you can open it."],
+  ["Can I close my window?", "Yes. Switch your profile to private in Settings and only you can open it."],
   ["Do I need good photos?", "No. A phone photo is fine, and you can add a figure without one and take the photo later."],
 ];
 const H2 = "text-[clamp(2.1rem,4.6vw,3.6rem)] leading-[1.02] font-extrabold tracking-[-0.03em]";
@@ -93,36 +94,50 @@ function SeriesDemo() {
   );
 }
 
-function CommunityDemo() {
-  const [liked, setLiked] = useState(false);
-  const [asked, setAsked] = useState(false);
+const CAST = [{ id: "kite", name: "Kite", figure: "kite" as const }, { id: "tiger", name: "Monsoon Tiger", figure: "tiger" as const }, { id: "nodi", name: "Nodi", figure: "nodi" as const }];
+function SceneDemo() {
+  const [backdrop, setBackdrop] = useState<Backdrop>("rain");
+  const [cast, setCast] = useState<Actor[]>([{ figId: "tiger", x: 0.34, z: 0.95 }, { figId: "kite", x: 0.66, z: 0.35 }, { figId: "nodi", x: 0.86, z: 0.6 }]);
+  const names = { sunset: "The long way home", rain: "It only rains on Friday", moon: "Nobody guards the roof", fire: "One figure left the kitchen" };
   return (
-    <section id="people" className="bg-background">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-8 lg:grid-cols-[1.25fr_1fr] lg:items-center lg:gap-20 lg:py-24">
-        <div className="overflow-hidden rounded-xl border bg-card">
-          <div className="flex items-center gap-3 p-4">
-            <Avatar figure="juniper" size={46} />
-            <div className="mr-auto"><p className="font-semibold">Raisa</p><p className="text-sm text-muted-foreground">Sample collector</p></div>
-            <button type="button" aria-pressed={asked} onClick={() => setAsked(!asked)} className={cn("inline-flex h-11 items-center gap-2 rounded-lg px-4 font-semibold", asked ? "bg-secondary text-secondary-foreground" : "bg-primary text-primary-foreground")}>
-              {asked ? <Check className="size-4" aria-hidden /> : <UserPlus className="size-4" aria-hidden />}{asked ? "Request sent" : "Add friend"}
-            </button>
-          </div>
-          <div className="shelf grid grid-cols-3 pt-6">
-            {(["volt", "rani", "moth"] as const).map((k) => (
-              <div key={k} className="shelf-cell"><span className="shelf-stand h-40 sm:h-60"><img src={figureSrc(k)} alt="" className="h-full w-auto object-contain object-bottom" /></span><span className="shelf-board !h-4" /></div>
-            ))}
-          </div>
-          <div className="p-4 sm:p-5">
-            <p className="text-lg">Hero shelf is up. Rani stands in the middle because she earned it.</p>
-            <button type="button" aria-pressed={liked} onClick={() => setLiked(!liked)} className="mt-3 inline-flex h-11 items-center gap-2 rounded-lg border px-4 font-semibold hover:bg-muted">
-              <Heart className={cn("size-5", liked && "fill-coral text-coral")} aria-hidden /> {liked ? "Liked" : "Like"}
-            </button>
-          </div>
-        </div>
-        <div>
-          <h2 className={H2}>Better with other collectors.</h2>
-          <p className="mt-5 max-w-lg text-lg leading-relaxed text-muted-foreground">Visit any public shelf, like it, add the owner as a friend and see what they find next. Mark your spares for trade so people know to ask.</p>
-        </div>
+    <section id="scenes" className="bg-background">
+      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-8 lg:py-24">
+        <div className="grid gap-5 lg:grid-cols-[1.2fr_1fr] lg:items-end"><h2 className={H2}>Your shelf is also a film studio.</h2><p className="max-w-lg text-lg leading-relaxed text-muted-foreground">Pick the weather, place your figures and give the film a name. Drag these three. Down brings them closer.</p></div>
+        <div className="@container mt-9 max-sm:-mx-4"><FilmSet backdrop={backdrop} title={names[backdrop]} cast={cast} figs={CAST} onMove={(id, x, z) => setCast((c) => c.map((a) => (a.figId === id ? { ...a, x, z } : a)))} className="lg:aspect-[21/9]" /></div>
+        <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Weather">{BACKDROPS.map(([b, t]) => <button key={b} type="button" aria-pressed={backdrop === b} onClick={() => setBackdrop(b)} className={cn("h-12 rounded-lg px-5 font-semibold", backdrop === b ? "bg-primary text-primary-foreground" : "bg-secondary")}>{t}</button>)}</div>
+      </div>
+    </section>
+  );
+}
+
+const STREET: { name: string; wall: string; cast: FigureKey[]; note: string }[] = [
+  { name: "Tahmid", wall: "#173a46", cast: ["pocket", "fern", "marigold"], note: "The guard needs a queen. I have one." },
+  { name: "Raisa", wall: "#43203f", cast: ["nova", "rani", "pip"], note: "Both headphones! Those always go missing." },
+  { name: "Arko", wall: "#54370d", cast: ["volt", "kite", "moth"], note: "Swap you for Moth?" },
+];
+function StreetDemo() {
+  const [lit, setLit] = useState<string[]>(["Raisa"]);
+  return (
+    <section id="street" className="street">
+      <span className="street-moon" /><span className="street-far" />
+      <div className="mx-auto max-w-7xl px-4 pt-16 sm:px-8 lg:pt-24">
+        <h2 className={cn(H2, "max-w-2xl text-white")}>No feed. A street.</h2>
+        <p className="mt-5 max-w-xl text-lg leading-relaxed text-white/85">Every collector gets a window. Walk past at night, light a lamp at the ones you love, stick a note on the glass, or knock and become friends.</p>
+      </div>
+      <div className="mx-auto flex max-w-7xl snap-x snap-mandatory items-end gap-7 overflow-x-auto px-6 pt-14 pb-14 sm:px-8 lg:justify-between lg:gap-10">
+        {STREET.map((h) => {
+          const on = lit.includes(h.name);
+          return (
+            <article key={h.name} className="house w-[19rem] shrink-0 snap-center px-5 py-5 lg:w-auto lg:flex-1" style={{ "--w": h.wall } as React.CSSProperties}>
+              <h3 className="sign text-center text-4xl">{h.name}</h3>
+              <div className="relative mt-4">
+                <div className="glass flex h-60 items-end justify-evenly" style={{ filter: `brightness(${on ? 1.1 : 0.6})` }}>{h.cast.map((k) => <img key={k} src={figureSrc(k)} alt="" className="h-[80%] w-auto min-w-0 object-contain object-bottom" />)}</div>
+                <p className="note absolute -right-3 -bottom-7 z-[4] w-44 rotate-2">{h.note}</p>
+              </div>
+              <button type="button" aria-pressed={on} onClick={() => setLit((l) => (on ? l.filter((x) => x !== h.name) : [...l, h.name]))} className="mt-5 flex min-h-14 items-end gap-3 text-left font-semibold"><span className="lamp" data-on={on} />{on ? "Lamp is lit" : "Light a lamp"}</button>
+            </article>
+          );
+        })}
       </div>
     </section>
   );
@@ -135,7 +150,7 @@ export function Landing() {
         <div className="mx-auto flex h-17 max-w-7xl items-center gap-1 px-4 sm:px-8">
           <Logo className="mr-auto" />
           <nav className="mr-3 hidden gap-1 md:flex" aria-label="Page">
-            {[["#shelf", "Your shelf"], ["#people", "Community"], ["#questions", "Questions"]].map(([h, t]) => <a key={h} href={h} className="rounded-md px-3 py-2.5 font-medium hover:bg-muted">{t}</a>)}
+            {[["#shelf", "Your shelf"], ["#scenes", "Scenes"], ["#street", "The street"], ["#questions", "Questions"]].map(([h, t]) => <a key={h} href={h} className="rounded-md px-3 py-2.5 font-medium hover:bg-muted">{t}</a>)}
           </nav>
           <Link href="/login" className="inline-flex h-11 items-center rounded-lg px-3 font-medium whitespace-nowrap hover:bg-muted">Log in</Link>
           <Link href="/signup" className="inline-flex h-11 items-center rounded-lg bg-primary px-4 font-semibold whitespace-nowrap text-primary-foreground max-[380px]:hidden">Sign up</Link>
@@ -145,7 +160,8 @@ export function Landing() {
         <Hero />
         <ShelfDemo />
         <SeriesDemo />
-        <CommunityDemo />
+        <SceneDemo />
+        <StreetDemo />
         <section id="questions" className="bg-wall">
           <div className="mx-auto grid max-w-7xl gap-8 px-4 py-16 sm:px-8 lg:grid-cols-[1fr_1.5fr] lg:py-24">
             <h2 className={H2}>Questions people ask first.</h2>
@@ -177,7 +193,7 @@ export function Landing() {
             <Lockup size={52} />
             <p className="mt-5 max-w-md text-white/75">An independent project for minifigure collectors. Not affiliated with or endorsed by any toy, film or comic company. The figures on this page are our own designs.</p>
           </div>
-          <nav aria-label="Product" className="flex flex-col items-start"><p className="mb-1 font-semibold">MiniVerse</p><a className="py-2 text-white/80 hover:text-white" href="#shelf">Your shelf</a><a className="py-2 text-white/80 hover:text-white" href="#people">Community</a><a className="py-2 text-white/80 hover:text-white" href="#questions">Questions</a></nav>
+          <nav aria-label="Product" className="flex flex-col items-start"><p className="mb-1 font-semibold">MiniVerse</p><a className="py-2 text-white/80 hover:text-white" href="#shelf">Your shelf</a><a className="py-2 text-white/80 hover:text-white" href="#street">The street</a><a className="py-2 text-white/80 hover:text-white" href="#questions">Questions</a></nav>
           <nav aria-label="Account" className="flex flex-col items-start"><p className="mb-1 font-semibold">Account</p><Link className="py-2 text-white/80 hover:text-white" href="/signup">Sign up</Link><Link className="py-2 text-white/80 hover:text-white" href="/login">Log in</Link></nav>
         </div>
       </footer>

@@ -1,14 +1,11 @@
 "use client";
-import { Check, Heart, Lock, Pencil, Trash2, UserCheck, UserPlus } from "lucide-react";
-import Link from "next/link";
+import { ArrowLeftRight, Check, Clapperboard, DoorOpen, Hand, Lock, Pencil, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
 import { toast } from "sonner";
-import { Avatar, Figure } from "@/components/figure/shelf";
+import { Figure } from "@/components/figure/shelf";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { CONDITION_LABEL, ME, STATUS_LABEL, type Fig, type Post, type Series } from "@/lib/demo";
+import { CONDITION_LABEL, ME, STATUS_LABEL, type Fig, type Series } from "@/lib/demo";
 import { useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
@@ -23,26 +20,18 @@ export function useTag() {
   };
 }
 
-export function LikeButton({ liked, count, onClick, label }: { liked: boolean; count: number; onClick: () => void; label: string }) {
-  return (
-    <Button type="button" variant="outline" aria-pressed={liked} aria-label={label} onClick={onClick}>
-      <Heart className={cn("size-5", liked && "fill-coral text-coral")} aria-hidden /> {count}
-    </Button>
-  );
-}
-
 export function FriendButton({ userId }: { userId: string }) {
   const { friends, setFriend, users } = useStore();
   const s = friends[userId] ?? "none";
   const name = users.find((u) => u.id === userId)!.name;
-  if (s === "incoming") return <Button onClick={() => { setFriend(userId, "friends"); toast.success(`You and ${name} are friends.`); }}><Check /> Accept request</Button>;
-  if (s === "friends") return <Button variant="secondary" onClick={() => { setFriend(userId, "none"); toast(`${name} removed from friends.`, { action: { label: "Undo", onClick: () => setFriend(userId, "friends") } }); }}><UserCheck /> Friends</Button>;
-  if (s === "sent") return <Button variant="secondary" onClick={() => setFriend(userId, "none")}>Cancel request</Button>;
-  return <Button onClick={() => { setFriend(userId, "sent"); toast.success(`Friend request sent to ${name}.`); }}><UserPlus /> Add friend</Button>;
+  if (s === "incoming") return <Button onClick={() => { setFriend(userId, "friends"); toast.success(`You and ${name} are friends.`); }}><Check /> Open the door</Button>;
+  if (s === "friends") return <Button variant="secondary" onClick={() => { setFriend(userId, "none"); toast(`${name} removed from friends.`, { action: { label: "Undo", onClick: () => setFriend(userId, "friends") } }); }}><DoorOpen /> Friends</Button>;
+  if (s === "sent") return <Button variant="secondary" onClick={() => setFriend(userId, "none")}>Knocked</Button>;
+  return <Button onClick={() => { setFriend(userId, "sent"); toast.success(`You knocked. ${name} will see your friend request.`); }}><Hand /> Knock</Button>;
 }
 
 export function FigureDialog({ id, onClose }: { id: string | null; onClose: () => void }) {
-  const { figs, series, users, money, likeFig, removeFig, setFigs } = useStore();
+  const { figs, series, users, money, removeFig, setFigs } = useStore();
   const router = useRouter();
   const f = figs.find((x) => x.id === id);
   const mine = f?.ownerId === ME;
@@ -64,7 +53,8 @@ export function FigureDialog({ id, onClose }: { id: string | null; onClose: () =
                 {(mine || f.pricePublic) && f.price !== null && <div><dt>Paid</dt><dd className="flex items-center gap-1.5">{!f.pricePublic && <Lock className="size-3.5" aria-label="Only you see this" />}{money(f.price)}</dd></div>}
               </dl>
               <div className="mt-auto flex flex-wrap gap-2">
-                <LikeButton liked={f.liked} count={f.likes} onClick={() => likeFig(f.id)} label={`Like ${f.name}`} />
+                {!mine && f.status !== "wishlist" && <Button onClick={() => { onClose(); router.push(`/swap/${f.id}`); }}><ArrowLeftRight /> Offer a swap</Button>}
+                {mine && f.status !== "wishlist" && <Button onClick={() => { onClose(); router.push(`/scenes/${f.id}`); }}><Clapperboard /> Put in a scene</Button>}
                 {mine && <>
                   <Button variant="secondary" onClick={() => { onClose(); router.push(`/collection/${f.id}/edit`); }}><Pencil /> Edit</Button>
                   <Button variant="ghost" onClick={() => { const at = figs; onClose(); removeFig(f.id); toast(`${f.name} removed.`, { action: { label: "Undo", onClick: () => setFigs(at) } }); }}><Trash2 /> Remove</Button>
@@ -98,30 +88,3 @@ export function SeriesBox({ s, action }: { s: Series; action?: React.ReactNode }
   );
 }
 
-export function PostCard({ post, onOpen }: { post: Post; onOpen: (id: string) => void }) {
-  const { users, figs, likePost, comment } = useStore();
-  const [text, setText] = useState("");
-  const user = users.find((u) => u.id === post.userId)!;
-  const fig = figs.find((f) => f.id === post.figId);
-  return (
-    <article className="overflow-hidden rounded-lg border">
-      <div className="flex items-center gap-3 p-4">
-        <Link href={`/u/${user.username}`}><Avatar figure={user.avatar} size={44} /></Link>
-        <div><Link href={`/u/${user.username}`} className="font-semibold hover:underline">{user.name}</Link><p className="text-sm text-muted-foreground">{post.when}</p></div>
-      </div>
-      <p className="px-4 pb-4 text-[17px] leading-relaxed">{post.text}</p>
-      {fig && <button type="button" onClick={() => onOpen(fig.id)} className="shelf shelf-cell w-full" aria-label={`Open ${fig.name}`}>
-        <span className="shelf-stand h-64 pt-6"><Figure fig={fig} className={fig.photo ? "h-[88%]" : "h-full"} /></span>
-        <span className="shelf-board block"><span className="shelf-tag">{fig.name}</span></span>
-      </button>}
-      <div className="p-4">
-        <LikeButton liked={post.liked} count={post.likes} onClick={() => likePost(post.id)} label="Like this post" />
-        {post.comments.length > 0 && <ul className="mt-4 space-y-2">{post.comments.map((c, i) => <li key={i}><span className="font-semibold">{users.find((u) => u.id === c.userId)?.name}</span> {c.text}</li>)}</ul>}
-        <form className="mt-4 flex gap-2" onSubmit={(e) => { e.preventDefault(); if (text.trim()) { comment(post.id, text.trim()); setText(""); } }}>
-          <Input id={`comment-${post.id}`} value={text} onChange={(e) => setText(e.target.value)} maxLength={300} aria-label={`Comment on ${user.name}'s post`} placeholder="Write a comment" className="h-11 text-base" />
-          <Button type="submit" variant="secondary" disabled={!text.trim()}>Send</Button>
-        </form>
-      </div>
-    </article>
-  );
-}
