@@ -1,68 +1,73 @@
 "use client";
-
-import { createContext, useContext, useMemo, useState } from "react";
-import { FIGS, FRIENDS, ME, NOTES, SCENES, SERIES, SWAPS, USERS, type Fig, type Friendship, type Note, type Scene, type Series, type Swap, type User } from "./demo";
+import { createContext, useCallback, useContext, useMemo, useState } from "react";
+import { toast } from "sonner";
+import { ME, type Bundle, type Currency, type Fig, type Friendship, type Result, type Scene, type Series, type World } from "./model";
+import * as server from "./server/actions";
 
 /**
- * Everything the screens read and change. For now it lives in the page's
- * memory, so a reload starts over. The backend step swaps the insides of
- * this file for real database calls and the screens stay the same.
+ * What the screens read and change. The server sends the world with every
+ * page. A change shows at once, is saved on the server, and is taken back
+ * with a message if saving fails.
  */
-export type Currency = "৳" | "$" | "€";
-let next = 100;
-const uid = (p: string) => `${p}${next++}`;
+function merge(w: World, b: Bundle | null): World {
+  if (!b) return w;
+  const add = <T extends { id: string }>(a: T[], more: T[]) => { const have = new Set(a.map((x) => x.id)); return [...a, ...more.filter((x) => !have.has(x.id))]; };
+  return { ...w, users: add(w.users, b.users), figs: add(w.figs, b.figs), series: add(w.series, b.series), notes: add(w.notes, b.notes), scenes: add(w.scenes, b.scenes) };
+}
 
-function useStoreValue() {
-  const [figs, setFigs] = useState<Fig[]>(FIGS);
-  const [series, setSeries] = useState<Series[]>(SERIES);
-  const [users, setUsers] = useState<User[]>(USERS);
-  const [notes, setNotes] = useState<Note[]>(NOTES);
-  const [scenes, setScenes] = useState<Scene[]>(SCENES);
-  const [swaps, setSwaps] = useState<Swap[]>(SWAPS);
-  const [friends, setFriends] = useState<Record<string, Friendship>>(FRIENDS);
-  /** windows where I lit a lamp */
-  const [lit, setLit] = useState<string[]>([]);
-  const [currency, setCurrency] = useState<Currency>("৳");
-  const [isPublic, setPublic] = useState(true);
+function useStoreValue(fresh: World) {
+  const [seen, setSeen] = useState(fresh);
+  const [own, setOwn] = useState(fresh);
+  const [extra, setExtra] = useState<Bundle | null>(null);
+  if (seen !== fresh) { setSeen(fresh); setOwn(fresh); }
+  const w = useMemo(() => merge(own, extra), [own, extra]);
+
+  const run = useCallback(async (patch: (w: World) => World, call: () => Promise<Result>) => {
+    setOwn(patch);
+    let r: Result;
+    try { r = await call(); } catch { r = { ok: false, error: "That was not saved. Check your connection and try again." }; }
+    if (!r.ok) { setOwn(seen); toast.error(r.error); }
+    return r.ok;
+  }, [seen]);
 
   return useMemo(() => {
+    const id = () => crypto.randomUUID();
+    const me = w.users.find((u) => u.id === ME)!;
+    const settings = (currency: Currency, isPublic: boolean) => run((x) => ({ ...x, currency, isPublic }), () => server.saveSettings({ currency, isPublic }));
     return {
-      figs, series, users, notes, scenes, swaps, friends, lit, currency, isPublic,
-      me: users.find((u) => u.id === ME)!,
-      myFigs: figs.filter((f) => f.ownerId === ME),
-      mySeries: series.filter((s) => s.ownerId === ME),
-      setCurrency, setPublic, setFigs,
-      money: (v: number) => `${currency}${v.toLocaleString("en-US")}`,
+      ...w, me,
+      myFigs: w.figs.filter((f) => f.ownerId === ME),
+      mySeries: w.series.filter((s) => s.ownerId === ME),
+      money: (v: number) => `${w.currency}${v.toLocaleString("en-US")}`,
+      /** adds people found by search or by address */
+      absorb: setExtra,
+      setCurrency: (c: Currency) => settings(c, w.isPublic),
+      setPublic: (p: boolean) => settings(w.currency, p),
       saveFig(f: Omit<Fig, "id" | "ownerId"> & { id?: string }) {
-        if (f.id) { setFigs((l) => l.map((x) => (x.id === f.id ? { ...x, ...f, id: x.id } : x))); return f.id; }
-        const id = uid("f");
-        setFigs((l) => [{ ...f, id, ownerId: ME }, ...l]);
-        return id;
+        const fig: Fig = { ...f, id: f.id ?? id(), ownerId: ME };
+        const { ownerId: _, ...send } = fig;
+        return run((x) => ({ ...x, figs: f.id ? x.figs.map((y) => (y.id === f.id ? fig : y)) : [fig, ...x.figs] }), () => server.saveFig({ ...send, figure: fig.figure ?? "comet", isNew: !f.id }));
       },
-      removeFig: (id: string) => setFigs((l) => l.filter((f) => f.id !== id)),
-      addSeries(s: Pick<Series, "name" | "total" | "color">) { const id = uid("s"); setSeries((l) => [{ ...s, id, ownerId: ME }, ...l]); return id; },
-      addNote: (on: string, text: string) => setNotes((l) => [{ id: uid("n"), on, from: ME, text }, ...l]),
-      addScene: (c: Omit<Scene, "id" | "userId">) => setScenes((l) => [{ ...c, id: uid("c"), userId: ME }, ...l]),
-      removeScene: (id: string) => setScenes((l) => l.filter((c) => c.id !== id)),
-      offerSwap: (give: string, get: string) => setSwaps((l) => [{ id: uid("w"), from: ME, give, get, state: "open" }, ...l]),
-      answerSwap(id: string, yes: boolean) {
-        const w = swaps.find((x) => x.id === id)!;
-        setSwaps((l) => l.map((x) => (x.id === id ? { ...x, state: yes ? "done" : "no" } : x)));
-        if (yes) {
-          const move = (f: Fig, ownerId: string): Fig => ({ ...f, ownerId, seriesId: null, status: "owned", price: null, pricePublic: false, note: "" });
-          setFigs((l) => l.map((f) => (f.id === w.give ? move(f, ME) : f.id === w.get ? move(f, w.from) : f)));
-        }
-      },
-      setFriend: (id: string, v: Friendship) => setFriends((f) => ({ ...f, [id]: v })),
-      lightLamp: (id: string) => setLit((l) => (l.includes(id) ? l.filter((x) => x !== id) : [...l, id])),
-      saveProfile: (p: Partial<User>) => setUsers((l) => l.map((u) => (u.id === ME ? { ...u, ...p } : u))),
+      removeFig: (i: string) => run((x) => ({ ...x, figs: x.figs.filter((f) => f.id !== i) }), () => server.removeFig(i)),
+      addSeries(s: Pick<Series, "name" | "total" | "color">) { const n = { ...s, id: id() }; return run((x) => ({ ...x, series: [{ ...n, ownerId: ME }, ...x.series] }), () => server.addSeries(n)); },
+      removeSeries: (i: string) => run((x) => ({ ...x, series: x.series.filter((s) => s.id !== i), figs: x.figs.map((f) => (f.seriesId === i ? { ...f, seriesId: null } : f)) }), () => server.removeSeries(i)),
+      addNote(on: string, text: string) { const n = { id: id(), on, text }; return run((x) => ({ ...x, notes: [{ ...n, from: ME, fromName: me.name }, ...x.notes] }), () => server.addNote(n)); },
+      removeNote(i: string) { setExtra((b) => b && { ...b, notes: b.notes.filter((n) => n.id !== i) }); return run((x) => ({ ...x, notes: x.notes.filter((n) => n.id !== i) }), () => server.removeNote(i)); },
+      addScene(c: Omit<Scene, "id" | "userId">) { const n = { ...c, id: id() }; return run((x) => ({ ...x, scenes: [{ ...n, userId: ME }, ...x.scenes] }), () => server.addScene(n)); },
+      removeScene: (i: string) => run((x) => ({ ...x, scenes: x.scenes.filter((c) => c.id !== i) }), () => server.removeScene(i)),
+      offerSwap(give: string, get: string, to: string) { const n = { id: id(), give, get }; return run((x) => ({ ...x, swaps: [{ ...n, from: ME, to, state: "open" }, ...x.swaps] }), () => server.offerSwap(n)); },
+      cancelSwap: (i: string) => run((x) => ({ ...x, swaps: x.swaps.filter((s) => s.id !== i) }), () => server.cancelSwap(i)),
+      answerSwap: (i: string, yes: boolean) => run((x) => ({ ...x, swaps: x.swaps.filter((s) => s.id !== i) }), () => server.answerSwap(i, yes)),
+      setFriend: (i: string, v: Exclude<Friendship, "incoming">) => run((x) => ({ ...x, friends: { ...x.friends, [i]: v } }), () => server.setFriend(i, v)),
+      lightLamp(i: string) { const on = !w.lit.includes(i); return run((x) => ({ ...x, lit: on ? [...x.lit, i] : x.lit.filter((y) => y !== i) }), () => server.lightLamp(i, on)); },
+      saveProfile: (p: { name: string; username: string; bio: string; avatar: typeof me.avatar }) => run((x) => ({ ...x, users: x.users.map((u) => (u.id === ME ? { ...u, ...p } : u)) }), () => server.saveProfile(p)),
     };
-  }, [figs, series, users, notes, scenes, swaps, friends, lit, currency, isPublic]);
+  }, [w, run]);
 }
 
 const Ctx = createContext<ReturnType<typeof useStoreValue> | null>(null);
-export function StoreProvider({ children }: { children: React.ReactNode }) {
-  return <Ctx.Provider value={useStoreValue()}>{children}</Ctx.Provider>;
+export function StoreProvider({ world, children }: { world: World; children: React.ReactNode }) {
+  return <Ctx.Provider value={useStoreValue(world)}>{children}</Ctx.Provider>;
 }
 export function useStore() {
   const v = useContext(Ctx);
