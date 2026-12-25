@@ -57,5 +57,5 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     </div>
   );
 }
-export const H1 = "text-[clamp(2rem,4vw,3rem)] leading-[1.05] font-extrabold tracking-[-0.03em]";
+export const H1 = "text-[clamp(2rem,4vw,3rem)] leading-[1.05] font-retro";
 export const H2 = "text-2xl font-bold tracking-tight";

@@ -18,7 +18,8 @@ Seed demo data for a demo account. A few tests (series completion). Lint and typ
 
 ## Design system (redesign, blue and yellow, waiting for the owner's OK)
 Idea: a toy-shop display shelf. The mood is a clear blue night with yellow lit windows. Figures stand on a bright blue shelf board with their name on a shelf-edge label. Missing or wanted figures are shadows.
-- Font: Rubik only (heavy for headings). Colours are tokens in `src/app/globals.css`: night blue, ultramarine, signal yellow, a little red. Dark is the default; the landing page is always dark.
+- Landing page: keep it minimal and retro (owner asked). One headline, one button, one 3D figure on 70s colour bands, three flat panels, short footer. Do not add sections.
+- Fonts: Shrikhand (`font-retro`) for page titles, Rubik for everything else. Colours are tokens in `src/app/globals.css`: night blue, ultramarine, signal yellow, a little red. Dark is the default; the landing page is always yellow.
 - The 3D figures are our own design: `src/lib/figure/` (specs, builder, lights). `scripts/render-figures.mjs` draws them to `public/figures/`. Never copy LEGO's figure shape or real characters.
 - Not a photo feed. Owner said "don't make it like another Instagram": no feed, no round avatars, no follower counts, no hearts. Instead: the street (each collector is a lit window), lamps instead of likes, knocking instead of friend requests, notes on the glass instead of comments, film scenes made from your own figures, and a swap table for trades.
 - Screens live in `src/components/screens/`; files in `src/app/` are thin wrappers.

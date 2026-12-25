@@ -14,6 +14,7 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: "Rubik Variable", "Rubik", ui-sans-serif, system-ui, sans-serif;
+  --font-retro: "Shrikhand", "Rubik Variable", sans-serif;
   --color-wall: var(--wall);
   --color-board: var(--board);
   --color-sun: var(--sun);
@@ -188,3 +189,12 @@
 .set[data-b="rain"] .actor { filter: brightness(0.82) saturate(0.85); }
 .set[data-b="moon"] .actor { filter: brightness(0.8) hue-rotate(-8deg); }
 @media (prefers-reduced-motion: no-preference) { @keyframes fall { to { transform: translate(-16px, 72px); } } .set-rain { animation: fall 420ms linear infinite; } }
+
+/* ---------------- Retro front page ---------------- */
+.font-retro { font-weight: 400; letter-spacing: -0.01em; }
+:root { --band: clamp(15px, 2.5vw, 34px); }
+.bands { position: absolute; z-index: 0; left: -10vw; right: clamp(10px, 4vw, 70px); top: -40vh; bottom: 0; --r: calc(var(--band) * 9); }
+.bands div { height: 100%; border: 0 solid; border-width: 0 var(--band) var(--band) 0; border-bottom-right-radius: var(--r); }
+.bands > div > div { border-bottom-right-radius: calc(var(--r) - var(--band)); }
+.bands > div > div > div { border-bottom-right-radius: calc(var(--r) - var(--band) * 2); }
+.bands > div > div > div > div { border-bottom-right-radius: calc(var(--r) - var(--band) * 3); }

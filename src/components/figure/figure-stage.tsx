@@ -7,11 +7,14 @@ import type { FigureSpec } from "@/lib/figure/specs";
 import { cn } from "@/lib/utils";
 
 /** The live 3D figure. Turns with the pointer, spins when dragged, waves when tapped. */
-export function FigureStage({ spec, fallback, className }: { spec: FigureSpec; fallback: string; className?: string }) {
+export function FigureStage({ spec, fallback, className, onTap }: { spec: FigureSpec; fallback: string; className?: string; onTap?: () => void }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const api = useRef<{ show: (s: FigureSpec) => void; turn: (d: number) => void } | null>(null);
   const specRef = useRef(spec);
+  const tapRef = useRef(onTap);
   const [ready, setReady] = useState(false);
+
+  useEffect(() => { tapRef.current = onTap; }, [onTap]);
 
   useEffect(() => {
     specRef.current = spec;
@@ -96,7 +99,7 @@ export function FigureStage({ spec, fallback, className }: { spec: FigureSpec; f
         tilt = Math.max(-0.25, Math.min(0.3, ((e.clientY - r.top - r.height * 0.35) / innerHeight) * 0.6));
       };
       const down = (e: PointerEvent) => { drag = { x: e.clientX, at: spin, moved: false }; canvas.setPointerCapture(e.pointerId); };
-      const up = () => { if (drag && !drag.moved) wave = 1; drag = null; };
+      const up = () => { if (drag && !drag.moved) { wave = 1; tapRef.current?.(); } drag = null; };
       const cancel = () => { drag = null; };
       canvas.addEventListener("pointerdown", down);
       canvas.addEventListener("pointerup", up);
@@ -142,6 +145,7 @@ export function FigureStage({ spec, fallback, className }: { spec: FigureSpec; f
         onKeyDown={(e) => {
           if (e.key === "ArrowLeft") api.current?.turn(-0.5);
           if (e.key === "ArrowRight") api.current?.turn(0.5);
+          if (e.key === "Enter") onTap?.();
         }}
         className="absolute inset-0 size-full cursor-grab touch-pan-y will-change-transform active:cursor-grabbing"
       />
