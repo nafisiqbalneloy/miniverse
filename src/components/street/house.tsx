@@ -14,7 +14,7 @@ export function Glass({ figs, lamps, className, children }: { figs: Fig[]; lamps
   return (
     <div className={cn("glass flex flex-col justify-end", className)} style={{ filter: `brightness(${Math.min(1.14, 0.84 + lamps / 200)})` }}>
       {rows.map((r, i) => (
-        <div key={i} className="flex h-1/2 items-end justify-evenly border-b-[9px] border-[#3a1507] px-1 only:h-3/4">
+        <div key={i} className="flex h-1/2 items-end justify-evenly border-b-[9px] border-[#101a52] px-1 only:h-3/4">
           {r.map((f) => <Figure key={f.id} fig={f} alt={f.name} className={cn("h-full min-w-0 object-contain", f.photo && "h-[86%]")} />)}
         </div>
       ))}

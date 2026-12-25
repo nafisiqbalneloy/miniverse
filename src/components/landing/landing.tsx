@@ -68,7 +68,7 @@ function SeriesDemo() {
   const [have, setHave] = useState<string[]>(["kingfisher", "rani", "volt"]);
   const left = SET.length - have.length;
   return (
-    <section className="bg-[linear-gradient(100deg,#ff9a45,#f2651b_70%,#d94a10)] text-ink">
+    <section className="bg-sun text-ink">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-8 lg:grid-cols-[1fr_1.5fr] lg:items-center lg:py-24">
         <div>
           <h2 className={H2}>Know which one is missing.</h2>
@@ -104,16 +104,16 @@ function SceneDemo() {
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-8 lg:py-24">
         <div className="grid gap-5 lg:grid-cols-[1.2fr_1fr] lg:items-end"><h2 className={H2}>Your shelf is also a film studio.</h2><p className="max-w-lg text-lg leading-relaxed text-muted-foreground">Pick the weather, place your figures and give the film a name. Drag these three. Down brings them closer.</p></div>
         <div className="@container mt-9 max-sm:-mx-4"><FilmSet backdrop={backdrop} title={names[backdrop]} cast={cast} figs={CAST} onMove={(id, x, z) => setCast((c) => c.map((a) => (a.figId === id ? { ...a, x, z } : a)))} className="lg:aspect-[21/9]" /></div>
-        <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Weather">{BACKDROPS.map(([b, t]) => <button key={b} type="button" aria-pressed={backdrop === b} onClick={() => setBackdrop(b)} className={cn("h-12 rounded-lg px-5 font-semibold", backdrop === b ? "bg-primary text-primary-foreground" : "bg-secondary")}>{t}</button>)}</div>
+        <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Weather">{BACKDROPS.map(([b, t]) => <button key={b} type="button" aria-pressed={backdrop === b} onClick={() => setBackdrop(b)} className={cn("h-12 rounded-full px-5 font-semibold", backdrop === b ? "bg-primary text-primary-foreground" : "bg-secondary")}>{t}</button>)}</div>
       </div>
     </section>
   );
 }
 
 const STREET: { name: string; wall: string; cast: FigureKey[]; note: string }[] = [
-  { name: "Tahmid", wall: "#173a46", cast: ["pocket", "fern", "marigold"], note: "The guard needs a queen. I have one." },
-  { name: "Raisa", wall: "#43203f", cast: ["nova", "rani", "pip"], note: "Both headphones! Those always go missing." },
-  { name: "Arko", wall: "#54370d", cast: ["volt", "kite", "moth"], note: "Swap you for Moth?" },
+  { name: "Tahmid", wall: "#1b52c9", cast: ["pocket", "fern", "marigold"], note: "The guard needs a queen. I have one." },
+  { name: "Raisa", wall: "#b8283a", cast: ["nova", "rani", "pip"], note: "Both headphones! Those always go missing." },
+  { name: "Arko", wall: "#0c6e66", cast: ["volt", "kite", "moth"], note: "Swap you for Moth?" },
 ];
 function StreetDemo() {
   const [lit, setLit] = useState<string[]>(["Raisa"]);
@@ -152,8 +152,8 @@ export function Landing() {
           <nav className="mr-3 hidden gap-1 md:flex" aria-label="Page">
             {[["#shelf", "Your shelf"], ["#scenes", "Scenes"], ["#street", "The street"], ["#questions", "Questions"]].map(([h, t]) => <a key={h} href={h} className="rounded-md px-3 py-2.5 font-medium hover:bg-muted">{t}</a>)}
           </nav>
-          <Link href="/login" className="inline-flex h-11 items-center rounded-lg px-3 font-medium whitespace-nowrap hover:bg-muted">Log in</Link>
-          <Link href="/signup" className="inline-flex h-11 items-center rounded-lg bg-primary px-4 font-semibold whitespace-nowrap text-primary-foreground max-[380px]:hidden">Sign up</Link>
+          <Link href="/login" className="inline-flex h-11 items-center rounded-full px-3 font-medium whitespace-nowrap hover:bg-muted">Log in</Link>
+          <Link href="/signup" className="inline-flex h-11 items-center rounded-full bg-primary px-4 font-semibold whitespace-nowrap text-primary-foreground max-[380px]:hidden">Sign up</Link>
         </div>
       </header>
       <main>
@@ -178,16 +178,16 @@ export function Landing() {
         <section className="scene overflow-hidden pt-16 text-white lg:pt-24">
           <div className="mx-auto flex max-w-7xl flex-wrap items-end justify-between gap-8 px-4 sm:px-8">
             <h2 className={cn(H2, "max-w-2xl")}>There is an empty shelf with your name on it.</h2>
-            <Link href="/signup" className="inline-flex h-13 items-center rounded-lg bg-sun px-6 text-base font-semibold text-ink hover:bg-[#ffa566]">Start your shelf</Link>
+            <Link href="/signup" className="inline-flex h-13 items-center rounded-full bg-sun px-6 text-base font-semibold text-ink hover:bg-[#ffe570]">Start your shelf</Link>
           </div>
-          <div className="mt-10 flex justify-center border-b-[16px] border-[#ff8a3d]">
+          <div className="mt-10 flex justify-center border-b-[16px] border-sun">
             {(["comet", "volt", "clockwork", "nodi", "kingfisher", "tiger", "rani", "kite", "moth", "ironroot", "dash"] as const).map((k, i) => (
               <img key={k} src={figureSrc(k)} alt="" className={cn("-mx-3 h-44 w-auto shrink-0 sm:h-56", (i < 3 || i > 7) && "max-sm:hidden")} />
             ))}
           </div>
         </section>
       </main>
-      <footer className="bg-[#070402] text-white">
+      <footer className="bg-[#060a20] text-white">
         <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:grid-cols-[2fr_1fr_1fr] sm:px-8">
           <div>
             <Lockup size={52} />

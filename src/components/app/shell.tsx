@@ -35,7 +35,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <Logo href="/dashboard" className="mr-auto md:mr-6" />
           <nav aria-label="Main" className="mr-auto hidden gap-1 md:flex">
             {nav.map((n) => (
-              <Link key={n.href} href={n.href} aria-current={on(n.href) ? "page" : undefined} className={cn("relative flex h-11 items-center rounded-md px-3 font-medium text-muted-foreground hover:text-foreground lg:px-4", on(n.href) && "bg-secondary text-foreground")}>
+              <Link key={n.href} href={n.href} aria-current={on(n.href) ? "page" : undefined} className={cn("relative flex h-11 items-center rounded-full px-3 font-medium text-muted-foreground hover:text-foreground lg:px-4", on(n.href) && "bg-secondary text-foreground")}>
                 {n.label}{!!n.dot && <span className="ml-2 grid size-5 place-items-center rounded-full bg-coral text-xs font-bold text-ink">{n.dot}</span>}
               </Link>
             ))}

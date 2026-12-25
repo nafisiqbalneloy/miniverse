@@ -33,24 +33,24 @@ export interface Swap { id: string; from: string; give: string; get: string; sta
 export type Friendship = "none" | "sent" | "incoming" | "friends";
 
 export const ME = "me";
-export const SERIES_COLORS = ["#7a4a0e", "#8a2f14", "#1c4a5a", "#54284e", "#3d4a20"];
+export const SERIES_COLORS = ["#b26a00", "#c7352b", "#1456c9", "#6b2fa8", "#0f7a5c"];
 
 export const USERS: User[] = [
-  { id: ME, username: "neloy", name: "Neloy", bio: "Superheroes first, everything else after.", avatar: "kingfisher", wall: "#4a2413", lamps: 9 },
-  { id: "u1", username: "tahmid", name: "Tahmid", bio: "Castle sets only. Will trade knights for more knights.", avatar: "pocket", wall: "#173a46", lamps: 22 },
-  { id: "u2", username: "raisa", name: "Raisa", bio: "I photograph every figure before it goes on the shelf.", avatar: "nova", wall: "#43203f", lamps: 47 },
-  { id: "u3", username: "arko", name: "Arko", bio: "Heroes, masks and capes.", avatar: "volt", wall: "#54370d", lamps: 12 },
-  { id: "u4", username: "mitu", name: "Mitu", bio: "Small shelf, strong opinions.", avatar: "marigold", wall: "#2c3a1c", lamps: 18 },
+  { id: ME, username: "neloy", name: "Neloy", bio: "Superheroes first, everything else after.", avatar: "kingfisher", wall: "#2b3fb8", lamps: 9 },
+  { id: "u1", username: "tahmid", name: "Tahmid", bio: "Castle sets only. Will trade knights for more knights.", avatar: "pocket", wall: "#1b52c9", lamps: 22 },
+  { id: "u2", username: "raisa", name: "Raisa", bio: "I photograph every figure before it goes on the shelf.", avatar: "nova", wall: "#b8283a", lamps: 47 },
+  { id: "u3", username: "arko", name: "Arko", bio: "Heroes, masks and capes.", avatar: "volt", wall: "#0c6e66", lamps: 12 },
+  { id: "u4", username: "mitu", name: "Mitu", bio: "Small shelf, strong opinions.", avatar: "marigold", wall: "#7a4a00", lamps: 18 },
 ];
 
 export const SERIES: Series[] = [
-  { id: "s1", ownerId: ME, name: "Space Rangers", total: 6, color: "#1c4a5a" },
-  { id: "s2", ownerId: ME, name: "Spell Academy", total: 4, color: "#54284e" },
-  { id: "s3", ownerId: ME, name: "Monsoon League", total: 6, color: "#8a2f14" },
-  { id: "t1", ownerId: "u1", name: "Castle Guard", total: 4, color: "#7a4a0e" },
-  { id: "t2", ownerId: "u2", name: "Town Life", total: 5, color: "#3d4a20" },
-  { id: "t3", ownerId: "u3", name: "Night Heroes", total: 5, color: "#8a2f14" },
-  { id: "t4", ownerId: "u4", name: "Royals", total: 3, color: "#7a4a0e" },
+  { id: "s1", ownerId: ME, name: "Space Rangers", total: 6, color: "#1456c9" },
+  { id: "s2", ownerId: ME, name: "Spell Academy", total: 4, color: "#6b2fa8" },
+  { id: "s3", ownerId: ME, name: "Monsoon League", total: 6, color: "#c7352b" },
+  { id: "t1", ownerId: "u1", name: "Castle Guard", total: 4, color: "#b26a00" },
+  { id: "t2", ownerId: "u2", name: "Town Life", total: 5, color: "#0f7a5c" },
+  { id: "t3", ownerId: "u3", name: "Night Heroes", total: 5, color: "#c7352b" },
+  { id: "t4", ownerId: "u4", name: "Royals", total: 3, color: "#b26a00" },
 ];
 
 type Row = [id: string, owner: string, name: string, figure: FigureKey, series: string | null, status: Status, condition: Condition, price: number | null, note?: string];
