@@ -4,7 +4,8 @@ import { writeFileSync } from "node:fs";
 import { build } from "esbuild";
 import { chromium } from "playwright-core";
 
-const W = 440, H = 600;
+const W = 440,
+  H = 600;
 const { outputFiles } = await build({
   stdin: {
     resolveDir: process.cwd(),
@@ -20,9 +21,16 @@ const { outputFiles } = await build({
       window.keys = Object.keys(FIGURES);
       window.shot = (k) => { const f = buildFigure(FIGURES[k]); castShadows(f.root); f.root.rotation.y = -0.36; scene.add(f.root); renderer.render(scene, camera); scene.remove(f.root); return c.toDataURL("image/webp", 0.86); };`,
   },
-  bundle: true, write: false, format: "iife", target: "es2022", define: { "process.env.NEXT_PUBLIC_ASSET_BASE": '""' },
+  bundle: true,
+  write: false,
+  format: "iife",
+  target: "es2022",
+  define: { "process.env.NEXT_PUBLIC_ASSET_BASE": '""' },
 });
-const browser = await chromium.launch({ executablePath: process.env.CHROME, args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+const browser = await chromium.launch({
+  executablePath: process.env.CHROME,
+  args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
+});
 const page = await browser.newPage();
 page.on("pageerror", (e) => console.error(e));
 await page.addScriptTag({ content: outputFiles[0].text });

@@ -10,10 +10,12 @@ describe("readJpeg", () => {
   const url = (b: Buffer) => `data:image/jpeg;base64,${b.toString("base64")}`;
   const jpeg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff]), Buffer.alloc(200)]);
   it("accepts a JPEG", () => expect(readJpeg(url(jpeg))?.length).toBe(203));
-  it("refuses other files dressed as a JPEG", () => expect(readJpeg(url(Buffer.from("<svg onload=alert(1)>".repeat(20))))).toBeNull());
+  it("refuses other files dressed as a JPEG", () =>
+    expect(readJpeg(url(Buffer.from("<svg onload=alert(1)>".repeat(20))))).toBeNull());
   it("refuses other types and links", () => {
     expect(readJpeg(url(jpeg).replace("jpeg", "png"))).toBeNull();
     expect(readJpeg("https://example.com/a.jpg")).toBeNull();
   });
-  it("refuses a photo that is too big", () => expect(readJpeg(url(Buffer.concat([jpeg, Buffer.alloc(900_001)])))).toBeNull());
+  it("refuses a photo that is too big", () =>
+    expect(readJpeg(url(Buffer.concat([jpeg, Buffer.alloc(900_001)])))).toBeNull());
 });

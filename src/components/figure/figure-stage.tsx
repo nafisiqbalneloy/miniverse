@@ -7,14 +7,26 @@ import type { FigureSpec } from "@/lib/figure/specs";
 import { cn } from "@/lib/utils";
 
 /** The live 3D figure. Turns with the pointer, spins when dragged, waves when tapped. */
-export function FigureStage({ spec, fallback, className, onTap }: { spec: FigureSpec; fallback: string; className?: string; onTap?: () => void }) {
+export function FigureStage({
+  spec,
+  fallback,
+  className,
+  onTap,
+}: {
+  spec: FigureSpec;
+  fallback: string;
+  className?: string;
+  onTap?: () => void;
+}) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const api = useRef<{ show: (s: FigureSpec) => void; turn: (d: number) => void } | null>(null);
   const specRef = useRef(spec);
   const tapRef = useRef(onTap);
   const [ready, setReady] = useState(false);
 
-  useEffect(() => { tapRef.current = onTap; }, [onTap]);
+  useEffect(() => {
+    tapRef.current = onTap;
+  }, [onTap]);
 
   useEffect(() => {
     specRef.current = spec;
@@ -32,16 +44,30 @@ export function FigureStage({ spec, fallback, className, onTap }: { spec: Figure
       const canvas = canvasRef.current;
       if (stop || !canvas) return;
       let kit: ReturnType<typeof setupScene>;
-      try { kit = setupScene(canvas); } catch { return; } // no WebGL: the still picture stays
+      try {
+        kit = setupScene(canvas);
+      } catch {
+        return;
+      } // no WebGL: the still picture stays
       const { renderer, scene, camera, env } = kit;
       const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
       let fig: BuiltFigure | null = null;
       let rest = 0;
       let drag: { x: number; at: number; moved: boolean } | null = null;
-      let spin = -0.36, look = 0, tilt = 0, pop = 0, wave = 0, last = 0, raf = 0, visible = true;
+      let spin = -0.36,
+        look = 0,
+        tilt = 0,
+        pop = 0,
+        wave = 0,
+        last = 0,
+        raf = 0,
+        visible = true;
 
       const show = (s: FigureSpec) => {
-        if (fig) { scene.remove(fig.root); disposeFigure(fig.root as THREE.Object3D); }
+        if (fig) {
+          scene.remove(fig.root);
+          disposeFigure(fig.root as THREE.Object3D);
+        }
         fig = buildFigure(s);
         castShadows(fig.root);
         rest = fig.armL.rotation.z;
@@ -81,7 +107,10 @@ export function FigureStage({ spec, fallback, className, onTap }: { spec: Figure
         armL.rotation.z = rest + breathe - Math.min(1, wave * 3) * (2.2 + Math.sin(t / 85) * 0.28);
         renderer.render(scene, camera);
       }
-      const loop = (t: number) => { frame(t); raf = visible ? requestAnimationFrame(loop) : 0; };
+      const loop = (t: number) => {
+        frame(t);
+        raf = visible ? requestAnimationFrame(loop) : 0;
+      };
       const io = new IntersectionObserver(([e]) => {
         visible = e.isIntersecting;
         if (visible && !raf && !calm) raf = requestAnimationFrame(loop);
@@ -90,7 +119,10 @@ export function FigureStage({ spec, fallback, className, onTap }: { spec: Figure
         if (drag) {
           if (Math.abs(e.clientX - drag.x) > 4) drag.moved = true;
           spin = drag.at + (e.clientX - drag.x) * 0.012;
-          if (calm) { fig!.root.rotation.y = spin; frame(performance.now()); }
+          if (calm) {
+            fig!.root.rotation.y = spin;
+            frame(performance.now());
+          }
           return;
         }
         if (e.pointerType !== "mouse") return;
@@ -98,9 +130,20 @@ export function FigureStage({ spec, fallback, className, onTap }: { spec: Figure
         look = Math.max(-0.6, Math.min(0.75, ((e.clientX - r.left - r.width / 2) / innerWidth) * 1.5 + 0.25));
         tilt = Math.max(-0.25, Math.min(0.3, ((e.clientY - r.top - r.height * 0.35) / innerHeight) * 0.6));
       };
-      const down = (e: PointerEvent) => { drag = { x: e.clientX, at: spin, moved: false }; canvas.setPointerCapture(e.pointerId); };
-      const up = () => { if (drag && !drag.moved) { wave = 1; tapRef.current?.(); } drag = null; };
-      const cancel = () => { drag = null; };
+      const down = (e: PointerEvent) => {
+        drag = { x: e.clientX, at: spin, moved: false };
+        canvas.setPointerCapture(e.pointerId);
+      };
+      const up = () => {
+        if (drag && !drag.moved) {
+          wave = 1;
+          tapRef.current?.();
+        }
+        drag = null;
+      };
+      const cancel = () => {
+        drag = null;
+      };
       canvas.addEventListener("pointerdown", down);
       canvas.addEventListener("pointerup", up);
       canvas.addEventListener("pointercancel", cancel);
@@ -108,7 +151,16 @@ export function FigureStage({ spec, fallback, className, onTap }: { spec: Figure
       const ro = new ResizeObserver(size);
       ro.observe(canvas);
       io.observe(canvas);
-      api.current = { show, turn: (d) => { spin += d; if (calm && fig) { fig.root.rotation.y = spin; frame(performance.now()); } } };
+      api.current = {
+        show,
+        turn: (d) => {
+          spin += d;
+          if (calm && fig) {
+            fig.root.rotation.y = spin;
+            frame(performance.now());
+          }
+        },
+      };
       show(specRef.current);
       size();
       setReady(true);
@@ -128,7 +180,10 @@ export function FigureStage({ spec, fallback, className, onTap }: { spec: Figure
         api.current = null;
       };
     })();
-    return () => { stop = true; cleanup(); };
+    return () => {
+      stop = true;
+      cleanup();
+    };
   }, []);
 
   return (

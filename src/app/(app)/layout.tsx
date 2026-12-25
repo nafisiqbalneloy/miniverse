@@ -7,5 +7,9 @@ import { StoreProvider } from "@/lib/store";
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const viewer = await getViewer();
   if (!viewer) redirect("/login");
-  return <StoreProvider world={await getWorld(viewer)}><AppShell>{children}</AppShell></StoreProvider>;
+  return (
+    <StoreProvider world={await getWorld(viewer)}>
+      <AppShell>{children}</AppShell>
+    </StoreProvider>
+  );
 }

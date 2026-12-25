@@ -3,7 +3,12 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 
 /** Same lights for the live 3D figure and the still pictures. */
 export function setupScene(canvas: HTMLCanvasElement, opts: { preserve?: boolean } = {}) {
-  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, preserveDrawingBuffer: opts.preserve });
+  const renderer = new THREE.WebGLRenderer({
+    canvas,
+    alpha: true,
+    antialias: true,
+    preserveDrawingBuffer: opts.preserve,
+  });
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 1.05;
   renderer.shadowMap.enabled = true;

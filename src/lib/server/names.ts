@@ -1,6 +1,10 @@
 /** Turns "Raisa Khan" into "raisakhan". Names with no Latin letters get "collector". */
 export function slug(name: string) {
-  const s = name.normalize("NFKD").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 16);
+  const s = name
+    .normalize("NFKD")
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "")
+    .slice(0, 16);
   return s.length >= 3 ? s : "collector";
 }
 /** Reads a "data:image/jpeg" photo from the add form. Anything else is refused. */
