@@ -203,3 +203,6 @@
 .bands > div > div { border-bottom-right-radius: calc(var(--r) - var(--band)); }
 .bands > div > div > div { border-bottom-right-radius: calc(var(--r) - var(--band) * 2); }
 .bands > div > div > div > div { border-bottom-right-radius: calc(var(--r) - var(--band) * 3); }
+
+/* What people type is in the plain font, so an email or a password hint is easy to read. */
+@layer base { input, textarea { font-family: var(--font-sans); } }

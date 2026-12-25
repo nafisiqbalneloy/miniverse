@@ -1,7 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- collectors' own photos and small local pictures */
 
-import type { Fig } from "@/lib/demo";
+import type { Fig } from "@/lib/model";
 import { figureSrc, type FigureKey } from "@/lib/figure/specs";
 import { cn } from "@/lib/utils";
 

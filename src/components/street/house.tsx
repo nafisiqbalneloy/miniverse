@@ -4,7 +4,7 @@ import Link from "next/link";
 import { FriendButton } from "@/components/app/pieces";
 import { Figure } from "@/components/figure/shelf";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { ME, type Fig, type User } from "@/lib/demo";
+import { ME, type Fig, type User } from "@/lib/model";
 import { useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
@@ -37,13 +37,12 @@ export function House({ user }: { user: User }) {
   const lamps = user.lamps + (on ? 1 : 0);
   const note = notes.find((n) => n.on === user.id);
   const mine = user.id === ME;
-  const { users } = useStore();
   return (
     <article className="house w-[19.5rem] shrink-0 snap-center px-5 pt-5 pb-5 sm:w-[22rem]" style={{ "--w": user.wall } as React.CSSProperties} aria-label={`${user.name}'s window`}>
       <h3 className="sign text-center text-4xl">{user.name}</h3>
       <Link href={`/u/${user.username}`} className="relative mt-4 block" aria-label={`Step inside ${user.name}'s window`}>
         <Glass figs={own.slice(0, 6)} lamps={lamps + (on ? 25 : 0)} className="h-72" />
-        {note && <p className="note absolute -right-3 -bottom-7 z-[4] line-clamp-3 w-44 rotate-2"><b>{users.find((u) => u.id === note.from)?.name}:</b> {note.text}</p>}
+        {note && <p className="note absolute -right-3 -bottom-7 z-[4] line-clamp-3 w-44 rotate-2"><b>{note.fromName}:</b> {note.text}</p>}
       </Link>
       <div className="mt-4 flex h-16 items-end gap-3">
         <span className="lamp shrink-0" data-on={on || mine} />

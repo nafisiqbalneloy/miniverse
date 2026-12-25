@@ -67,7 +67,7 @@ export function Landing() {
       <footer className="bg-ink text-white">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-10 gap-y-5 px-4 py-10 sm:px-8">
           <Lockup />
-          <p className="max-w-xl text-sm leading-relaxed text-white/75">Preview with sample data, nothing is saved yet. Your prices stay private. An independent project, not affiliated with any toy, film or comic company. The figures here are our own designs.</p>
+          <p className="max-w-xl text-sm leading-relaxed text-white/75">Free to use. Your prices stay private. An independent project, not affiliated with any toy, film or comic company. The figures here are our own designs.</p>
         </div>
       </footer>
     </div>

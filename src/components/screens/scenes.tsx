@@ -8,7 +8,7 @@ import { Figure } from "@/components/figure/shelf";
 import { BACKDROPS, FilmSet } from "@/components/scene/film-set";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ME, type Actor, type Backdrop } from "@/lib/demo";
+import { ME, type Actor, type Backdrop } from "@/lib/model";
 import { useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
@@ -28,7 +28,7 @@ export function SceneScreen({ start }: { start?: string }) {
       <p className="mt-2 text-lg text-muted-foreground">Drag your figures around. Pull one down to bring it closer.</p>
       <div className="mt-6 grid gap-6 *:min-w-0 lg:grid-cols-[1.9fr_1fr]">
         <div className="@container max-lg:-mx-4"><FilmSet backdrop={backdrop} title={title} cast={cast} figs={have} onMove={(id, x, z) => setCast((c) => c.map((a) => (a.figId === id ? { ...a, x, z } : a)))} /></div>
-        <form className="space-y-5" onSubmit={(e) => { e.preventDefault(); if (!cast.length) return; addScene({ title: title.trim(), backdrop, cast }); toast.success("Your scene is playing in your window."); setTitle(""); }}>
+        <form className="space-y-5" onSubmit={(e) => { e.preventDefault(); if (!cast.length) return; setTitle(""); void addScene({ title: title.trim(), backdrop, cast }).then((ok) => ok && toast.success("Your scene is playing in your window.")); }}>
           <label className="block font-medium">Film title<Input id="scene-title" value={title} maxLength={48} onChange={(e) => setTitle(e.target.value)} placeholder="It only rains on Friday" className="mt-1.5 h-12 text-base" /></label>
           <div role="group" aria-label="Weather"><p className="mb-1.5 font-medium">Weather</p><div className="grid grid-cols-4 gap-2">{BACKDROPS.map(([b, t]) => <button key={b} type="button" aria-pressed={backdrop === b} onClick={() => setBackdrop(b)} className={cn("overflow-hidden rounded-md border-2 border-transparent text-sm font-medium", backdrop === b && "border-primary")}><span className="set block" data-b={b} /><span className="block py-1.5">{t}</span></button>)}</div></div>
           <div role="group" aria-label="Cast"><p className="mb-1.5 font-medium">Cast, up to four</p><div className="flex gap-2 overflow-x-auto pb-2 lg:grid lg:max-h-52 lg:grid-cols-5 lg:overflow-y-auto">{have.map((f) => { const on = cast.some((a) => a.figId === f.id); return <button key={f.id} type="button" aria-pressed={on} aria-label={f.name} onClick={() => pick(f.id)} className={cn("flex h-20 w-16 shrink-0 items-end justify-center overflow-hidden rounded-md border-2 border-transparent bg-wall lg:w-auto", on && "border-primary")}><Figure fig={f} className="h-[92%]" /></button>; })}</div></div>

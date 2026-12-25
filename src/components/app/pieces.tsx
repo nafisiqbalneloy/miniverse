@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { Figure } from "@/components/figure/shelf";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { CONDITION_LABEL, ME, STATUS_LABEL, type Fig, type Series } from "@/lib/demo";
+import { CONDITION_LABEL, ME, STATUS_LABEL, type Fig, type Series } from "@/lib/model";
 import { useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
@@ -24,14 +24,14 @@ export function FriendButton({ userId }: { userId: string }) {
   const { friends, setFriend, users } = useStore();
   const s = friends[userId] ?? "none";
   const name = users.find((u) => u.id === userId)!.name;
-  if (s === "incoming") return <Button onClick={() => { setFriend(userId, "friends"); toast.success(`You and ${name} are friends.`); }}><Check /> Open the door</Button>;
-  if (s === "friends") return <Button variant="secondary" onClick={() => { setFriend(userId, "none"); toast(`${name} removed from friends.`, { action: { label: "Undo", onClick: () => setFriend(userId, "friends") } }); }}><DoorOpen /> Friends</Button>;
+  if (s === "incoming") return <Button onClick={async () => { if (await setFriend(userId, "friends")) toast.success(`You and ${name} are friends.`); }}><Check /> Open the door</Button>;
+  if (s === "friends") return <Button variant="secondary" onClick={() => toast(`Remove ${name} from your friends?`, { action: { label: "Remove", onClick: () => void setFriend(userId, "none") } })}><DoorOpen /> Friends</Button>;
   if (s === "sent") return <Button variant="secondary" onClick={() => setFriend(userId, "none")}>Knocked</Button>;
-  return <Button onClick={() => { setFriend(userId, "sent"); toast.success(`You knocked. ${name} will see your friend request.`); }}><Hand /> Knock</Button>;
+  return <Button onClick={async () => { if (await setFriend(userId, "sent")) toast.success(`You knocked. ${name} will see your friend request.`); }}><Hand /> Knock</Button>;
 }
 
 export function FigureDialog({ id, onClose }: { id: string | null; onClose: () => void }) {
-  const { figs, series, users, money, removeFig, setFigs } = useStore();
+  const { figs, series, users, money, removeFig } = useStore();
   const router = useRouter();
   const f = figs.find((x) => x.id === id);
   const mine = f?.ownerId === ME;
@@ -57,7 +57,7 @@ export function FigureDialog({ id, onClose }: { id: string | null; onClose: () =
                 {mine && f.status !== "wishlist" && <Button onClick={() => { onClose(); router.push(`/scenes/${f.id}`); }}><Clapperboard /> Put in a scene</Button>}
                 {mine && <>
                   <Button variant="secondary" onClick={() => { onClose(); router.push(`/collection/${f.id}/edit`); }}><Pencil /> Edit</Button>
-                  <Button variant="ghost" onClick={() => { const at = figs; onClose(); removeFig(f.id); toast(`${f.name} removed.`, { action: { label: "Undo", onClick: () => setFigs(at) } }); }}><Trash2 /> Remove</Button>
+                  <Button variant="ghost" onClick={() => { onClose(); toast(`Remove ${f.name} from your shelf? This can't be undone.`, { duration: 10000, action: { label: "Remove", onClick: () => void removeFig(f.id) } }); }}><Trash2 /> Remove</Button>
                 </>}
               </div>
             </div>

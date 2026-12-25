@@ -2,7 +2,7 @@
 /* eslint-disable @next/next/no-img-element -- collectors' own photos and small local pictures */
 import { useRef } from "react";
 import { figureSrc } from "@/lib/figure/specs";
-import type { Actor, Backdrop, Fig } from "@/lib/demo";
+import type { Actor, Backdrop, Fig } from "@/lib/model";
 import { cn } from "@/lib/utils";
 
 export const BACKDROPS: [Backdrop, string][] = [["sunset", "Sunset"], ["rain", "Rain"], ["moon", "Moon"], ["fire", "Fire"]];

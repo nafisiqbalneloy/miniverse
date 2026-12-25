@@ -7,7 +7,7 @@ import { H1 } from "@/components/app/shell";
 import { Shelf, ShelfItem } from "@/components/figure/shelf";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import type { Status } from "@/lib/demo";
+import type { Status } from "@/lib/model";
 import { useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 

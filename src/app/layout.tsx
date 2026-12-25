@@ -3,7 +3,6 @@ import "@fontsource-variable/rubik";
 import "@fontsource-variable/pixelify-sans";
 import { Toaster } from "sonner";
 import { ThemeProvider } from "@/components/theme-provider";
-import { StoreProvider } from "@/lib/store";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
@@ -33,7 +32,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col">
         <ThemeProvider attribute="class" defaultTheme="dark" storageKey="miniverse-theme" enableSystem={false}>
-          <StoreProvider>{children}</StoreProvider>
+          {children}
           <Toaster position="top-center" />
         </ThemeProvider>
       </body>
