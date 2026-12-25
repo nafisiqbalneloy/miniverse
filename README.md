@@ -1,6 +1,6 @@
 # MiniVerse
 
-> `redesign-frontend` branch: new design with sample data only. Nothing is saved yet, and no database is needed to run it (`npm install`, `npm run dev`). The Supabase notes below describe the old version and will change when the new backend is added.
+> This is a design preview with sample data only. There is no real login and nothing is saved yet, so no database or keys are needed to run it (`npm install`, `npm run dev`). The Supabase notes below describe the old version, kept on the `old-version` branch, and will change when the new backend is added.
 
 A collection tracker for minifigure collectors. Log what you own, what you want and what you paid. See each series fill up, and share a public page if you like.
 
