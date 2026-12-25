@@ -34,7 +34,7 @@ export function Hero() {
   ];
 
   return (
-    <section className="overflow-hidden bg-felt text-white">
+    <section className="scene overflow-hidden text-white">
       <div className="mx-auto grid max-w-7xl px-4 pt-8 sm:px-8 lg:min-h-[min(44rem,calc(100svh-9.5rem))] lg:grid-cols-[1.08fr_1fr] lg:pt-0">
         <div className="self-center lg:py-12">
           <h1 className="text-[clamp(2.7rem,7.2vw,5.9rem)] leading-[0.95] font-extrabold tracking-[-0.035em]">
@@ -44,25 +44,27 @@ export function Hero() {
             Put your collection on a shelf the whole world can visit. Add photos, finish your series and meet people who collect the same things.
           </p>
           <div className="mt-6 flex flex-wrap gap-3 lg:mt-9">
-            <Link href="/signup" className="inline-flex h-13 items-center rounded-lg bg-sun px-4 sm:px-6 text-base font-semibold text-ink hover:bg-[#ffe28a]">Start your shelf</Link>
+            <Link href="/signup" className="inline-flex h-13 items-center rounded-lg bg-sun px-4 sm:px-6 text-base font-semibold text-ink hover:bg-[#ffa566]">Start your shelf</Link>
             <a href="#shelf" className="inline-flex h-13 items-center rounded-lg border-2 border-white/60 px-4 sm:px-6 text-base font-semibold hover:bg-white/10">See how it works</a>
           </div>
         </div>
-        <div className="shelf-stand relative min-h-88 after:!w-56 sm:min-h-112">
+        <div className="shelf-stand relative isolate min-h-88 after:!w-56 sm:min-h-112">
+          <span aria-hidden className="scene-sun !absolute bottom-[-14%] left-1/2 w-[min(88vw,34rem)] -translate-x-1/2 lg:w-[36rem]" />
           <FigureStage spec={spec} fallback={figureSrc("comet")} className="h-full w-full !absolute inset-0" />
         </div>
       </div>
-      <div className="relative z-[2] border-t-8 border-[#ffe9a6] bg-sun text-ink">
+      <span aria-hidden className="scene-haze" />
+      <div className="relative z-[2] border-t-8 border-[#ff8a3d] bg-[#140a05]">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-4 sm:px-8">
           <p className="w-full font-semibold lg:mr-auto lg:w-auto">Make this one yours. Tap a part to swap it, or drag the figure to turn it.</p>
           <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
             {parts.map((x) => (
-              <button key={x.label} type="button" onClick={x.go} className="h-12 rounded-md bg-white px-4 text-left leading-tight hover:bg-[#fff6d8] sm:min-w-32">
-                <span className="block text-[13px] text-ink/70">{x.label}</span>
+              <button key={x.label} type="button" onClick={x.go} className="h-12 rounded-md bg-[#33200f] px-4 text-left leading-tight hover:bg-[#4a2e17] sm:min-w-32">
+                <span className="block text-[13px] text-white/75">{x.label}</span>
                 <span className="block text-[15px] font-semibold">{x.value}</span>
               </button>
             ))}
-            <button type="button" className="inline-flex h-12 items-center justify-center gap-2 rounded-md bg-ink px-4 font-semibold text-white hover:bg-[#1f3b2d]"
+            <button type="button" className="inline-flex h-12 items-center justify-center gap-2 rounded-md bg-sun px-4 font-semibold text-ink hover:bg-[#ffa566]"
               onClick={() => setP((v) => ({ hat: other(HATS.length, v.hat), outfit: other(OUTFITS.length, v.outfit), face: other(FACES.length, v.face), skin: other(SKINS.length, v.skin) }))}>
               <Shuffle className="size-4" aria-hidden /> Surprise me
             </button>

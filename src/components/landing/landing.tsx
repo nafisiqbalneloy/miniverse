@@ -67,7 +67,7 @@ function SeriesDemo() {
   const [have, setHave] = useState<string[]>(["volt", "moth", "ember"]);
   const left = SET.length - have.length;
   return (
-    <section className="bg-sun text-ink">
+    <section className="bg-[linear-gradient(100deg,#ff9a45,#f2651b_70%,#d94a10)] text-ink">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-8 lg:grid-cols-[1fr_1.5fr] lg:items-center lg:py-24">
         <div>
           <h2 className={H2}>Know which one is missing.</h2>
@@ -81,7 +81,7 @@ function SeriesDemo() {
               <li key={x.key}>
                 <button type="button" aria-pressed={on} aria-label={`${x.name}, ${on ? "found" : "missing"}`} onClick={() => setHave((h) => (on ? h.filter((k) => k !== x.key) : [...h, x.key]))} className="shelf-cell w-full">
                   <span className="flex h-28 items-end justify-center sm:h-60 lg:h-72">
-                    <img key={String(on)} src={figureSrc(x.key)} alt="" className={cn("fig h-full w-auto max-w-[125%] object-contain object-bottom", on ? "land" : "brightness-0 opacity-20")} />
+                    <img key={String(on)} src={figureSrc(x.key)} alt="" className={cn("fig h-full w-auto max-w-[125%] object-contain object-bottom", on ? "land" : "brightness-0 opacity-35")} />
                   </span>
                 </button>
               </li>
@@ -99,7 +99,7 @@ function CommunityDemo() {
   return (
     <section id="people" className="bg-background">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-8 lg:grid-cols-[1.25fr_1fr] lg:items-center lg:gap-20 lg:py-24">
-        <div className="overflow-hidden rounded-xl border-2 border-foreground">
+        <div className="overflow-hidden rounded-xl border bg-card">
           <div className="flex items-center gap-3 p-4">
             <Avatar figure="juniper" size={46} />
             <div className="mr-auto"><p className="font-semibold">Raisa</p><p className="text-sm text-muted-foreground">Sample collector</p></div>
@@ -130,7 +130,7 @@ function CommunityDemo() {
 
 export function Landing() {
   return (
-    <div>
+    <div className="dark bg-background text-foreground">
       <header className="sticky top-0 z-30 bg-background/99 text-foreground">
         <div className="mx-auto flex h-17 max-w-7xl items-center gap-1 px-4 sm:px-8">
           <Logo className="mr-auto text-primary [&>span]:text-foreground" />
@@ -149,9 +149,9 @@ export function Landing() {
         <section id="questions" className="bg-wall">
           <div className="mx-auto grid max-w-7xl gap-8 px-4 py-16 sm:px-8 lg:grid-cols-[1fr_1.5fr] lg:py-24">
             <h2 className={H2}>Questions people ask first.</h2>
-            <div className="border-t-2 border-foreground">
+            <div className="border-t">
               {QUESTIONS.map(([q, a]) => (
-                <details key={q} className="group border-b-2 border-foreground">
+                <details key={q} className="group border-b">
                   <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 text-lg font-semibold [&::-webkit-details-marker]:hidden">{q}<span aria-hidden className="text-3xl leading-none font-normal transition-transform group-open:rotate-45">+</span></summary>
                   <p className="max-w-2xl pb-5 text-lg leading-relaxed text-muted-foreground">{a}</p>
                 </details>
@@ -159,19 +159,19 @@ export function Landing() {
             </div>
           </div>
         </section>
-        <section className="overflow-hidden bg-felt pt-16 text-white lg:pt-24">
+        <section className="scene overflow-hidden pt-16 text-white lg:pt-24">
           <div className="mx-auto flex max-w-7xl flex-wrap items-end justify-between gap-8 px-4 sm:px-8">
             <h2 className={cn(H2, "max-w-2xl")}>There is an empty shelf with your name on it.</h2>
-            <Link href="/signup" className="inline-flex h-13 items-center rounded-lg bg-sun px-6 text-base font-semibold text-ink hover:bg-[#ffe28a]">Start your shelf</Link>
+            <Link href="/signup" className="inline-flex h-13 items-center rounded-lg bg-sun px-6 text-base font-semibold text-ink hover:bg-[#ffa566]">Start your shelf</Link>
           </div>
-          <div className="mt-10 flex justify-center border-b-[16px] border-[#075834]">
+          <div className="mt-10 flex justify-center border-b-[16px] border-[#ff8a3d]">
             {(["pip", "medic", "pocket", "ember", "kite", "comet", "juniper", "ironroot", "orbit", "fern", "dash"] as const).map((k, i) => (
               <img key={k} src={figureSrc(k)} alt="" className={cn("-mx-3 h-44 w-auto shrink-0 sm:h-56", (i < 3 || i > 7) && "max-sm:hidden")} />
             ))}
           </div>
         </section>
       </main>
-      <footer className="bg-ink text-white">
+      <footer className="bg-[#070402] text-white">
         <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:grid-cols-[2fr_1fr_1fr] sm:px-8">
           <div>
             <p className="flex items-center gap-2.5 text-xl font-extrabold"><Mark /> MiniVerse</p>

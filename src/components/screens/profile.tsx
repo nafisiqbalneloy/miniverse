@@ -23,7 +23,7 @@ export function ProfileScreen({ username }: { username: string }) {
   const fol = following.includes(u.id);
   return (
     <div className="space-y-12">
-      <section className="flex flex-col gap-6 rounded-xl bg-felt p-6 text-white sm:flex-row sm:items-center sm:p-9">
+      <section className="flex flex-col gap-6 rounded-xl bg-[radial-gradient(90%_160%_at_12%_110%,#d9500f,#5b220a_45%,#1a0d06_80%)] p-6 text-white sm:flex-row sm:items-center sm:p-9">
         <Avatar figure={u.avatar} size={132} className="ring-6 ring-white/20" />
         <div className="flex-1">
           <h1 className="text-[clamp(2.4rem,5vw,3.8rem)] leading-none font-extrabold tracking-[-0.03em]">{u.name}</h1>

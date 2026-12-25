@@ -31,7 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className="h-full antialiased"
     >
       <body className="min-h-full flex flex-col">
-        <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
+        <ThemeProvider attribute="class" defaultTheme="dark" storageKey="miniverse-theme" enableSystem={false}>
           <StoreProvider>{children}</StoreProvider>
           <Toaster position="top-center" />
         </ThemeProvider>

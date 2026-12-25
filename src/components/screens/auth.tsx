@@ -25,7 +25,7 @@ export function AuthScreen({ mode }: { mode: "login" | "signup" }) {
           </p>
         </div>
       </div>
-      <div className="hidden flex-col justify-end overflow-hidden bg-felt lg:flex">
+      <div className="scene hidden flex-col justify-end overflow-hidden lg:flex">
         <p className="mx-12 mb-auto pt-24 text-6xl leading-none font-extrabold tracking-[-0.03em] text-white">{signup ? "Room for one more. And then one more." : "Your figures kept your place."}</p>
         <div className="flex justify-center border-b-[28px] border-sun">{(["thistle", "nova", "comet", "marigold"] as const).map((k) => <img key={k} src={figureSrc(k)} alt="" className="-mx-5 h-[38vh] w-auto" />)}</div>
       </div>

@@ -6,10 +6,10 @@ export function Mark({ size = 30 }: { size?: number }) {
   return (
     <svg viewBox="0 0 32 32" width={size} height={size} aria-hidden>
       <rect x="1" y="26" width="30" height="5" rx="1.5" fill="currentColor" />
-      <rect x="5" y="4" width="22" height="19.5" rx="6.5" fill="#ffd65a" />
-      <ellipse cx="12" cy="12.5" rx="1.7" ry="2.3" fill="#12261c" />
-      <ellipse cx="20" cy="12.5" rx="1.7" ry="2.3" fill="#12261c" />
-      <path d="M12.6 17.2a4 4 0 0 0 6.8 0" fill="none" stroke="#12261c" strokeWidth="1.7" strokeLinecap="round" />
+      <rect x="5" y="4" width="22" height="19.5" rx="6.5" fill="#ff9a4d" />
+      <ellipse cx="12" cy="12.5" rx="1.7" ry="2.3" fill="#1c0f07" />
+      <ellipse cx="20" cy="12.5" rx="1.7" ry="2.3" fill="#1c0f07" />
+      <path d="M12.6 17.2a4 4 0 0 0 6.8 0" fill="none" stroke="#1c0f07" strokeWidth="1.7" strokeLinecap="round" />
     </svg>
   );
 }

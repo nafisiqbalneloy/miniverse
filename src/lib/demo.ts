@@ -31,7 +31,7 @@ export interface Post { id: string; userId: string; figId: string; text: string;
 export type Friendship = "none" | "sent" | "incoming" | "friends";
 
 export const ME = "me";
-export const SERIES_COLORS = ["#ffd65a", "#ff8f73", "#8ed1f0", "#c9b2f5", "#a5dd9b"];
+export const SERIES_COLORS = ["#7a4a0e", "#8a2f14", "#1c4a5a", "#54284e", "#3d4a20"];
 
 export const USERS: User[] = [
   { id: ME, username: "neloy", name: "Neloy", bio: "Mostly space and spell sets. Always looking for one more.", avatar: "comet", followers: 14, collectionLikes: 9 },
@@ -42,13 +42,13 @@ export const USERS: User[] = [
 ];
 
 export const SERIES: Series[] = [
-  { id: "s1", ownerId: ME, name: "Space Rangers", total: 6, color: "#8ed1f0" },
-  { id: "s2", ownerId: ME, name: "Spell Academy", total: 4, color: "#c9b2f5" },
-  { id: "s3", ownerId: ME, name: "Night Heroes", total: 5, color: "#ff8f73" },
-  { id: "t1", ownerId: "u1", name: "Castle Guard", total: 4, color: "#ffd65a" },
-  { id: "t2", ownerId: "u2", name: "Town Life", total: 5, color: "#a5dd9b" },
-  { id: "t3", ownerId: "u3", name: "Night Heroes", total: 5, color: "#ff8f73" },
-  { id: "t4", ownerId: "u4", name: "Royals", total: 3, color: "#ffd65a" },
+  { id: "s1", ownerId: ME, name: "Space Rangers", total: 6, color: "#1c4a5a" },
+  { id: "s2", ownerId: ME, name: "Spell Academy", total: 4, color: "#54284e" },
+  { id: "s3", ownerId: ME, name: "Night Heroes", total: 5, color: "#8a2f14" },
+  { id: "t1", ownerId: "u1", name: "Castle Guard", total: 4, color: "#7a4a0e" },
+  { id: "t2", ownerId: "u2", name: "Town Life", total: 5, color: "#3d4a20" },
+  { id: "t3", ownerId: "u3", name: "Night Heroes", total: 5, color: "#8a2f14" },
+  { id: "t4", ownerId: "u4", name: "Royals", total: 3, color: "#7a4a0e" },
 ];
 
 type Row = [id: string, owner: string, name: string, figure: FigureKey, series: string | null, status: Status, condition: Condition, price: number | null, likes: number, note?: string];

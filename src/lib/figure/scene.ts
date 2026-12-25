@@ -11,9 +11,9 @@ export function setupScene(canvas: HTMLCanvasElement, opts: { preserve?: boolean
   const pm = new THREE.PMREMGenerator(renderer);
   const env = pm.fromScene(new RoomEnvironment(), 0.04);
   scene.environment = env.texture;
-  scene.environmentIntensity = 0.55;
+  scene.environmentIntensity = 0.3;
   pm.dispose();
-  const key = new THREE.DirectionalLight("#fff6e8", 2.4);
+  const key = new THREE.DirectionalLight("#ffe2c2", 2.1);
   key.position.set(-3, 6, 6);
   key.castShadow = true;
   key.shadow.mapSize.set(1024, 1024);
@@ -21,9 +21,14 @@ export function setupScene(canvas: HTMLCanvasElement, opts: { preserve?: boolean
   key.shadow.bias = -0.0004;
   key.shadow.normalBias = 0.03;
   Object.assign(key.shadow.camera, { left: -3, right: 3, top: 5, bottom: -1 });
-  const rim = new THREE.DirectionalLight("#cfe6ff", 1.6);
-  rim.position.set(4, 4, -4);
-  scene.add(key, rim);
+  // the film look: a low orange sun behind the figure and a little cold light in front
+  const sun = new THREE.DirectionalLight("#ff6a1c", 9);
+  sun.position.set(5, 3, -4);
+  const sun2 = new THREE.DirectionalLight("#ff9440", 5);
+  sun2.position.set(-5, 4, -4.5);
+  const cold = new THREE.DirectionalLight("#6fb6cf", 0.5);
+  cold.position.set(5, 1, 5);
+  scene.add(key, sun, sun2, cold);
   const camera = new THREE.PerspectiveCamera(24, 1, 0.1, 50);
   return { renderer, scene, camera, env };
 }

@@ -86,13 +86,13 @@ export function SeriesBox({ s, action }: { s: Series; action?: React.ReactNode }
   const left = Math.max(0, s.total - own.length);
   const slots = [...own, ...want, ...Array.from({ length: blank }, () => ({ status: "wishlist" as const, name: "Unknown" }))];
   return (
-    <div className="flex h-full flex-col overflow-hidden rounded-lg text-ink" style={{ background: s.color }}>
+    <div className="flex h-full flex-col overflow-hidden rounded-lg text-white" style={{ background: `radial-gradient(75% 75% at 50% 100%, color-mix(in oklab, ${s.color}, #ff9a4d 42%), ${s.color} 75%)` }}>
       <div className="flex items-start justify-between gap-3 p-4 pb-0 sm:p-5 sm:pb-0">
         <div><h3 className="text-xl font-bold tracking-tight">{s.name}</h3><p>{left ? `${own.length} on the shelf, ${left} to find` : "Complete"}</p></div>
         {action}
       </div>
-      <div className="mt-auto flex h-36 items-end justify-center overflow-hidden border-b-[12px] border-ink px-2 sm:h-44">
-        {slots.slice(0, 7).map((f, i) => <Figure key={i} fig={f} className={cn("!w-auto min-w-0 shrink", "photo" in f && f.photo ? "mx-0.5 h-24" : "-mx-1.5 h-full", f.status === "wishlist" && "!opacity-20 !brightness-0 !invert-0")} />)}
+      <div className="mt-auto flex h-36 items-end justify-center overflow-hidden border-b-[12px] border-[#0a0503] px-2 sm:h-44">
+        {slots.slice(0, 7).map((f, i) => <Figure key={i} fig={f} className={cn("!w-auto min-w-0 shrink", "photo" in f && f.photo ? "mx-0.5 h-24" : "-mx-1.5 h-full", f.status === "wishlist" && "![filter:brightness(0)] !opacity-40")} />)}
       </div>
     </div>
   );

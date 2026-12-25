@@ -16,9 +16,9 @@ Next.js App Router, TypeScript, Tailwind, shadcn/ui, Supabase (auth email + Goog
 8. SEO: titles, meta, Open Graph image, favicon.
 Seed demo data for a demo account. A few tests (series completion). Lint and typecheck must pass.
 
-## Design system (redesign, waiting for the owner's OK)
-Idea: a toy-shop display shelf. Figures stand on a green shelf board with their name on a shelf-edge label. Missing or wanted figures are shadows.
-- Font: Rubik only (heavy for headings). Colours are tokens in `src/app/globals.css`: felt green, sun yellow, coral for likes, ink text, pale green wall. Light and dark.
+## Design system (redesign, dark and orange, waiting for the owner's OK)
+Idea: a toy-shop display shelf. The mood is a film scene at sunset: near-black, orange back light. Figures stand on an orange shelf board with their name on a shelf-edge label. Missing or wanted figures are shadows.
+- Font: Rubik only (heavy for headings). Colours are tokens in `src/app/globals.css`: near-black brown, orange, cream labels. Dark is the default; the landing page is always dark.
 - The 3D figures are our own design: `src/lib/figure/` (specs, builder, lights). `scripts/render-figures.mjs` draws them to `public/figures/`. Never copy LEGO's figure shape or real characters.
 - Screens live in `src/components/screens/`; files in `src/app/` are thin wrappers.
 - `src/lib/store.tsx` holds sample data in memory (`src/lib/demo.ts`). The backend step replaces its insides and keeps the same function names.
