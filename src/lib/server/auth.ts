@@ -23,6 +23,9 @@ const base =
     ? `https://${process.env.VERCEL_URL}`
     : SITE_URL;
 
+/** Google login turns on when both keys are set. */
+export const hasGoogle = () => !!(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
+
 function make() {
   return betterAuth({
     baseURL: base,
@@ -30,6 +33,16 @@ function make() {
     secret: secret(),
     database: pool(),
     emailAndPassword: { enabled: true, minPasswordLength: 8, maxPasswordLength: 72 },
+    socialProviders: hasGoogle()
+      ? {
+          google: {
+            clientId: process.env.GOOGLE_CLIENT_ID!,
+            clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+            prompt: "select_account",
+          },
+        }
+      : {},
+    onAPIError: { errorURL: "/login" },
     user: { deleteUser: { enabled: true } },
     rateLimit: { enabled: process.env.RATE_LIMIT !== "off", storage: "database" },
     advanced: { ipAddress: { ipAddressHeaders: ["x-forwarded-for"] } },

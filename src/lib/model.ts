@@ -1,103 +1,67 @@
-import type { FigureKey } from "@/lib/figure/specs";
-
 /** The shapes the screens and the server share. */
 
-export type Status = "owned" | "wishlist" | "trade";
-export type Condition = "sealed" | "loose" | "complete";
-export const STATUS_LABEL: Record<Status, string> = {
-  owned: "Owned",
-  wishlist: "Wanted",
-  trade: "For trade",
+export const COLORS = ["coral", "blue", "yellow", "lilac", "mint", "peach"] as const;
+export type Color = (typeof COLORS)[number];
+export const COLOR_NAME: Record<Color, string> = {
+  coral: "Coral",
+  blue: "Sky blue",
+  yellow: "Butter yellow",
+  lilac: "Lilac",
+  mint: "Mint",
+  peach: "Peach",
 };
-export const CONDITION_LABEL: Record<Condition, string> = {
-  sealed: "Sealed",
-  loose: "Loose",
-  complete: "Complete",
-};
+export const CURRENCIES = ["৳", "$", "€"] as const;
+export type Currency = (typeof CURRENCIES)[number];
 
 export interface Fig {
   id: string;
-  ownerId: string;
+  caseId: string;
   name: string;
-  seriesId: string | null;
-  /** one of our own characters, standing in when there is no photo */
-  figure?: FigureKey;
-  /** a photo the collector added */
-  photo?: string;
-  status: Status;
-  condition: Condition;
+  src: string;
+  thumb: string;
+  /** "cut": background removed. "photo": the whole photo. "drawn": one of our own characters. */
+  kind: "cut" | "photo" | "drawn";
+  /** null when there is none, or when the viewer may not see it */
   price: number | null;
-  pricePublic: boolean;
-  note: string;
+  likes: number;
+  liked: boolean;
+  /** not owned yet: shown as a shadow and left out of the spending */
+  wanted: boolean;
 }
-export interface Series {
+export interface GlassCase {
   id: string;
-  ownerId: string;
   name: string;
-  total: number;
-  color: string;
+  color: Color;
+  count: number;
+  /** null when the viewer may not see prices */
+  total: number | null;
+  /** owned figures that have no price yet */
+  unpriced: number;
+  showPrices: boolean;
+  figs: Fig[];
 }
-export interface User {
-  id: string;
+export type Friendship = "none" | "sent" | "incoming" | "friends";
+export interface Person {
   username: string;
   name: string;
   bio: string;
-  avatar: FigureKey;
-  /** colour of the house front */ wall: string;
-  /** lamps other people lit at this window */ lamps: number;
-  /** window closed to visitors */ closed?: boolean;
+  figures: number;
+  friendship: Friendship;
+  isMe: boolean;
 }
-/** A note stuck on someone's window. */
-export interface Note {
-  id: string;
-  on: string;
-  from: string;
-  fromName: string;
-  text: string;
-}
-export type Backdrop = "sunset" | "rain" | "moon" | "fire";
-export interface Actor {
-  figId: string;
-  /** 0 left, 1 right */ x: number;
-  /** 0 far, 1 close */ z: number;
-}
-export interface Scene {
-  id: string;
-  userId: string;
-  title: string;
-  backdrop: Backdrop;
-  cast: Actor[];
-}
-export interface Swap {
-  id: string;
-  from: string;
-  to: string;
-  give: string;
-  get: string;
-  state: "open" | "done" | "no";
-}
-export type Friendship = "none" | "sent" | "incoming" | "friends";
-
-/** Your own id is always "me" in the browser. The server swaps it for the real one. */
-export const ME = "me";
-export const SERIES_COLORS = ["#0c6f8f", "#1f6bff", "#0e86b8", "#3a46c9", "#2f7fe0"];
-
-export const WALLS = ["#1a4fd6", "#1f6bff", "#3a46c9", "#0e7fae", "#0c6f8f"];
-export type Currency = "৳" | "$" | "€";
-
-/** A set of people and what stands in their windows, as one viewer may see it. */
-export interface Bundle {
-  users: User[];
-  figs: Fig[];
-  series: Series[];
-  notes: Note[];
-  scenes: Scene[];
-}
-export interface World extends Bundle {
-  swaps: Swap[];
-  friends: Record<string, Friendship>;
-  lit: string[];
+export interface Me {
+  username: string;
+  name: string;
+  bio: string;
   currency: Currency;
   isPublic: boolean;
+  isAdmin: boolean;
 }
-export type Result = { ok: true } | { ok: false; error: string };
+export type Result = { ok: true; id?: string } | { ok: false; error: string };
+
+export const money = (currency: string, n: number) =>
+  currency + n.toLocaleString("en-US", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
+export const plural = (n: number, word: string) =>
+  `${n.toLocaleString("en-US")} ${n === 1 ? word : `${word}s`}`;
+/** Up to this many figures, a case opens close up. */
+export const CLOSE_UP_LIMIT = 18;

@@ -8,4 +8,4 @@ export const SITE_URL = (
 
 export const SITE_NAME = "MiniVerse";
 export const SITE_DESCRIPTION =
-  "MiniVerse is a shelf and a community for minifigure collectors. Show your figures, finish your series and meet other collectors.";
+  "Put photos of your minifigures in your own glass cases, keep track of what you spent, and visit other collectors.";

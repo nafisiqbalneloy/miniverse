@@ -97,3 +97,42 @@ create table if not exists swap (
 );
 create index if not exists swap_from on swap(from_id);
 create index if not exists swap_to on swap(to_id);
+
+-- Glass cases. The older tables above stay, so nothing anyone saved is lost.
+create table if not exists glass_case (
+  id uuid primary key default gen_random_uuid(), owner_id text not null references profile(user_id) on delete cascade,
+  name text not null check (char_length(name) between 1 and 40),
+  color text not null default 'yellow' check (color in ('coral', 'blue', 'yellow', 'lilac', 'mint', 'peach')),
+  show_prices boolean not null default false, created_at timestamptz not null default now()
+);
+create index if not exists glass_case_owner on glass_case(owner_id);
+alter table fig add column if not exists case_id uuid references glass_case(id) on delete cascade;
+create index if not exists fig_case on fig(case_id, created_at desc);
+alter table photo add column if not exists mime text not null default 'image/jpeg' check (mime in ('image/jpeg', 'image/png', 'image/webp'));
+alter table photo add column if not exists thumb bytea check (octet_length(thumb) <= 150000);
+-- true when the background was cut away
+alter table photo add column if not exists cut boolean not null default false;
+
+-- figures from before the cases move into "My collection"
+insert into glass_case (owner_id, name)
+  select distinct f.owner_id, 'My collection' from fig f
+  where f.case_id is null and not exists (select 1 from glass_case g where g.owner_id = f.owner_id and g.name = 'My collection');
+update fig f set case_id = (select g.id from glass_case g where g.owner_id = f.owner_id and g.name = 'My collection' order by g.created_at limit 1)
+  where f.case_id is null;
+
+create table if not exists fig_like (
+  fig_id uuid not null references fig(id) on delete cascade, user_id text not null references profile(user_id) on delete cascade,
+  created_at timestamptz not null default now(), primary key (fig_id, user_id)
+);
+create index if not exists fig_like_user on fig_like(user_id, created_at);
+create table if not exists block (
+  from_id text not null references profile(user_id) on delete cascade, to_id text not null references profile(user_id) on delete cascade,
+  created_at timestamptz not null default now(), primary key (from_id, to_id), check (from_id <> to_id)
+);
+create index if not exists block_to on block(to_id);
+create table if not exists report (
+  id uuid primary key default gen_random_uuid(), from_id text not null references profile(user_id) on delete cascade,
+  about_id text not null references profile(user_id) on delete cascade, fig_id uuid references fig(id) on delete cascade,
+  reason text not null check (char_length(reason) between 1 and 300), closed boolean not null default false, created_at timestamptz not null default now()
+);
+create index if not exists report_open on report(created_at) where not closed;
