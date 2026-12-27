@@ -1,5 +1,14 @@
 import "server-only";
-import type { Color, Currency, Fig, Friendship, GlassCase, Person } from "@/lib/model";
+import {
+  guessScene,
+  type Color,
+  type Currency,
+  type Fig,
+  type Friendship,
+  type GlassCase,
+  type Person,
+  type Scene,
+} from "@/lib/model";
 import { rows } from "./db";
 import type { Viewer } from "./viewer";
 
@@ -14,7 +23,7 @@ const NOBODY = "";
 const VISIBLE = `(p.user_id = $1 or (p.is_public and not exists (
   select 1 from block b where (b.from_id = $1 and b.to_id = p.user_id) or (b.from_id = p.user_id and b.to_id = $1))))`;
 
-const FIG = `f.id, f.case_id, f.name, f.photo_id, f.figure, f.status, ph.cut,
+const FIG = `f.id, f.case_id, f.name, f.photo_id, f.figure, f.status, f.created_at, ph.cut,
   case when f.owner_id = $1 or c.show_prices then f.price end as price,
   (select count(*)::int from fig_like l where l.fig_id = f.id) as likes,
   exists (select 1 from fig_like l where l.fig_id = f.id and l.user_id = $1) as liked`;
@@ -25,6 +34,7 @@ interface FigRow {
   photo_id: string | null;
   figure: string | null;
   status: string;
+  created_at: Date;
   cut: boolean | null;
   price: string | null;
   likes: number;
@@ -45,6 +55,7 @@ const toFig = (f: FigRow): Fig => {
     likes: f.likes,
     liked: f.liked,
     wanted: f.status === "wishlist",
+    at: f.created_at.getTime(),
   };
 };
 
@@ -53,18 +64,20 @@ interface CaseRow {
   owner_id: string;
   name: string;
   color: Color;
+  scene: Scene | null;
   show_prices: boolean;
   count: number;
   total: string | null;
   unpriced: number;
 }
-const CASE = `c.id, c.owner_id, c.name, c.color, c.show_prices, count(f.id)::int as count,
+const CASE = `c.id, c.owner_id, c.name, c.color, c.scene, c.show_prices, count(f.id)::int as count,
   case when c.owner_id = $1 or c.show_prices then coalesce(sum(f.price) filter (where f.status <> 'wishlist'), 0) end as total,
   (count(f.id) filter (where f.price is null and f.status <> 'wishlist'))::int as unpriced`;
 const toCase = (c: CaseRow, figs: Fig[]): GlassCase => ({
   id: c.id,
   name: c.name,
   color: c.color,
+  scene: c.scene ?? guessScene(c.name),
   count: c.count,
   total: c.total === null ? null : Number(c.total),
   unpriced: c.unpriced,
@@ -83,7 +96,7 @@ export async function getCases(viewer: Viewer | null, username: string): Promise
   );
   if (!cases.length) return [];
   const figs = await rows<FigRow>(
-    `select ${FIG} from (select *, row_number() over (partition by case_id order by created_at desc, id) as nth from fig where case_id = any($2::uuid[])) f
+    `select ${FIG} from (select *, row_number() over (partition by case_id order by position nulls first, created_at desc, id) as nth from fig where case_id = any($2::uuid[])) f
      join glass_case c on c.id = f.case_id left join photo ph on ph.id = f.photo_id where f.nth <= 40 order by f.nth`,
     [v, cases.map((c) => c.id)],
   );
@@ -106,7 +119,7 @@ export async function getCase(viewer: Viewer | null, id: string): Promise<OpenCa
   if (!c) return null;
   const figs = await rows<FigRow>(
     `select ${FIG} from fig f join glass_case c on c.id = f.case_id left join photo ph on ph.id = f.photo_id
-     where f.case_id = $2 order by f.created_at desc, f.id limit 1000`,
+     where f.case_id = $2 order by f.position nulls first, f.created_at desc, f.id limit 1000`,
     [v, id],
   );
   return {
@@ -203,8 +216,8 @@ export interface News {
 }
 /** What friends added lately. */
 export async function getNews(viewer: Viewer): Promise<News[]> {
-  const found = await rows<FigRow & { owner: string; username: string; case_name: string; created_at: Date }>(
-    `select ${FIG}, p.name as owner, p.username, c.name as case_name, f.created_at from fig f
+  const found = await rows<FigRow & { owner: string; username: string; case_name: string }>(
+    `select ${FIG}, p.name as owner, p.username, c.name as case_name from fig f
      join glass_case c on c.id = f.case_id join profile p on p.user_id = f.owner_id left join photo ph on ph.id = f.photo_id
      where p.user_id <> $1 and ${VISIBLE} and f.status <> 'wishlist' and exists (select 1 from friend x where x.accepted
        and ((x.from_id = $1 and x.to_id = p.user_id) or (x.to_id = $1 and x.from_id = p.user_id)))

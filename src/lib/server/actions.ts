@@ -1,7 +1,7 @@
 "use server";
 import { refresh } from "next/cache";
 import { z } from "zod";
-import { COLORS, CURRENCIES, type Result } from "@/lib/model";
+import { COLORS, CURRENCIES, SCENES, type Result } from "@/lib/model";
 import { rows, transaction } from "./db";
 import { readImage } from "./names";
 import { getViewer, type Viewer } from "./viewer";
@@ -15,7 +15,17 @@ const uuid = z.uuid();
 const username = z.string().trim().toLowerCase().min(1).max(20);
 const figName = z.string().trim().min(1).max(80);
 const price = z.number().min(0).max(99_999_999).nullable();
-const caseFields = z.object({ name: z.string().trim().min(1).max(40), color: z.enum(COLORS) });
+const caseFields = z.object({
+  name: z.string().trim().min(1).max(40),
+  color: z.enum(COLORS),
+  scene: z.enum(SCENES),
+});
+const image = z.object({
+  photo: z.string().max(1_300_000),
+  thumb: z.string().max(210_000),
+  cut: z.boolean(),
+});
+type Image = z.infer<typeof image>;
 
 async function act(work: (me: Viewer) => Promise<string | void>): Promise<Result> {
   const v = await getViewer();
@@ -62,7 +72,7 @@ async function myCase(me: string, id: string) {
     throw new Say("That case is gone. Pick another.");
 }
 
-export async function makeCase(input: { name: string; color: string }) {
+export async function makeCase(input: { name: string; color: string; scene: string }) {
   return act(async (me) => {
     const c = caseFields.parse(input);
     const [{ n }] = await rows<{ n: number }>(
@@ -71,19 +81,25 @@ export async function makeCase(input: { name: string; color: string }) {
     );
     if (n >= 60) throw new Say("You have 60 cases already. Take one down first.");
     const [made] = await rows<{ id: string }>(
-      "insert into glass_case (owner_id, name, color) values ($1, $2, $3) returning id",
-      [me.id, c.name, c.color],
+      "insert into glass_case (owner_id, name, color, scene) values ($1, $2, $3, $4) returning id",
+      [me.id, c.name, c.color, c.scene],
     );
     return made.id;
   });
 }
-export async function editCase(input: { id: string; name: string; color: string; showPrices: boolean }) {
+export async function editCase(input: {
+  id: string;
+  name: string;
+  color: string;
+  scene: string;
+  showPrices: boolean;
+}) {
   return act(async (me) => {
     const c = caseFields.extend({ id: uuid, showPrices: z.boolean() }).parse(input);
     await myCase(me.id, c.id);
     await rows(
-      "update glass_case set name = $3, color = $4, show_prices = $5 where id = $1 and owner_id = $2",
-      [c.id, me.id, c.name, c.color, c.showPrices],
+      "update glass_case set name = $3, color = $4, show_prices = $5, scene = $6 where id = $1 and owner_id = $2",
+      [c.id, me.id, c.name, c.color, c.showPrices, c.scene],
     );
   });
 }
@@ -94,40 +110,27 @@ export async function removeCase(id: string) {
   });
 }
 
-export async function addFig(input: {
-  caseId: string;
-  name: string;
-  price: number | null;
-  photo: string;
-  thumb: string;
-  cut: boolean;
-}) {
+function readPhoto(i: Image) {
+  const photo = readImage(i.photo, 900_000),
+    thumb = readImage(i.thumb, 150_000);
+  if (!photo || !thumb || photo.mime !== thumb.mime)
+    throw new Say("That photo could not be saved. Choose another one.");
+  return [photo.bytes, thumb.bytes, photo.mime, i.cut];
+}
+const PHOTO = "insert into photo (bytes, thumb, mime, cut) values ($1, $2, $3, $4) returning id";
+
+export async function addFig(input: { caseId: string; name: string; price: number | null } & Image) {
   return act(async (me) => {
-    const f = z
-      .object({
-        caseId: uuid,
-        name: figName,
-        price,
-        photo: z.string().max(1_300_000),
-        thumb: z.string().max(210_000),
-        cut: z.boolean(),
-      })
-      .parse(input);
+    const f = image.extend({ caseId: uuid, name: figName, price }).parse(input);
     await myCase(me.id, f.caseId);
     await slow("fig", "owner_id", me.id, 300);
     const [{ n }] = await rows<{ n: number }>("select count(*)::int as n from fig where owner_id = $1", [
       me.id,
     ]);
     if (n >= 1000) throw new Say("You can keep 1,000 figures at most.");
-    const photo = readImage(f.photo, 900_000),
-      thumb = readImage(f.thumb, 150_000);
-    if (!photo || !thumb || photo.mime !== thumb.mime)
-      throw new Say("That photo could not be saved. Choose another one.");
+    const photo = readPhoto(f);
     return transaction(async (c) => {
-      const p = await c.query<{ id: string }>(
-        "insert into photo (bytes, thumb, mime, cut) values ($1, $2, $3, $4) returning id",
-        [photo.bytes, thumb.bytes, photo.mime, f.cut],
-      );
+      const p = await c.query<{ id: string }>(PHOTO, photo);
       const r = await c.query<{ id: string }>(
         "insert into fig (id, owner_id, case_id, name, price, photo_id, status, condition) values (gen_random_uuid(), $1, $2, $3, $4, $5, 'owned', 'complete') returning id",
         [me.id, f.caseId, f.name, f.price, p.rows[0].id],
@@ -142,16 +145,43 @@ export async function editFig(input: {
   price: number | null;
   caseId: string;
   wanted: boolean;
+  /** a new or cropped photo */
+  image?: Image;
 }) {
   return act(async (me) => {
-    const f = z.object({ id: uuid, name: figName, price, caseId: uuid, wanted: z.boolean() }).parse(input);
+    const f = z
+      .object({ id: uuid, name: figName, price, caseId: uuid, wanted: z.boolean(), image: image.optional() })
+      .parse(input);
     await myCase(me.id, f.caseId);
-    const r = await rows(
-      `update fig set name = $3, price = $4, case_id = $5, status = case when $6 then 'wishlist' when status = 'wishlist' then 'owned' else status end
-       where id = $1 and owner_id = $2 returning 1`,
-      [f.id, me.id, f.name, f.price, f.caseId, f.wanted],
+    const photo = f.image && readPhoto(f.image);
+    await transaction(async (c) => {
+      const r = await c.query(
+        `update fig set name = $3, price = $4, position = case when case_id = $5 then position end, case_id = $5,
+           status = case when $6 then 'wishlist' when status = 'wishlist' then 'owned' else status end
+         where id = $1 and owner_id = $2`,
+        [f.id, me.id, f.name, f.price, f.caseId, f.wanted],
+      );
+      if (!r.rowCount) throw new Say("That figure is not in your case any more.");
+      if (photo) {
+        const p = await c.query<{ id: string }>(PHOTO, photo);
+        await c.query("update fig set photo_id = $3 where id = $1 and owner_id = $2", [
+          f.id,
+          me.id,
+          p.rows[0].id,
+        ]);
+      }
+    });
+  });
+}
+/** Saves where every figure stands, first to last. */
+export async function arrangeCase(caseId: string, ids: string[]) {
+  return act(async (me) => {
+    await myCase(me.id, caseId);
+    await rows(
+      `update fig f set position = x.nth from unnest($3::uuid[]) with ordinality as x(id, nth)
+       where f.id = x.id and f.case_id = $1 and f.owner_id = $2`,
+      [caseId, me.id, z.array(uuid).max(1000).parse(ids)],
     );
-    if (!r.length) throw new Say("That figure is not in your case any more.");
   });
 }
 export async function removeFig(id: string) {

@@ -125,16 +125,25 @@ const canvas = (width: number, height: number) => {
 const FULL = 720,
   SMALL = 200;
 
-/** Opens a photo file the right way up and at a sensible size. */
-export async function openPhoto(file: File): Promise<HTMLCanvasElement> {
-  const img = await createImageBitmap(file, { imageOrientation: "from-image" });
-  const k = Math.min(1, FULL / Math.max(img.width, img.height));
-  const c = canvas(img.width * k, img.height * k);
+function resize(from: CanvasImageSource, w: number, h: number, most: number, at = { x: 0, y: 0 }) {
+  const k = Math.min(1, most / Math.max(w, h));
+  const c = canvas(w * k, h * k);
   const x = c.getContext("2d")!;
   x.imageSmoothingQuality = "high";
-  x.drawImage(img, 0, 0, c.width, c.height);
+  x.drawImage(from, at.x, at.y, w, h, 0, 0, c.width, c.height);
+  return c;
+}
+/** Opens a photo the right way up, large enough to crop from. */
+export async function openPhoto(file: Blob): Promise<HTMLCanvasElement> {
+  const img = await createImageBitmap(file, { imageOrientation: "from-image" });
+  const c = resize(img, img.width, img.height, 2000);
   img.close();
   return c;
+}
+/** The part of the photo inside the box, at the size that is saved. Box sides go from 0 to 1. */
+export function crop(photo: HTMLCanvasElement, box: { x: number; y: number; w: number; h: number }) {
+  const { width: w, height: h } = photo;
+  return resize(photo, box.w * w, box.h * h, FULL, { x: box.x * w, y: box.y * h });
 }
 /** A cut-out copy, or null when the background is too busy to remove. */
 export function cutOut(photo: HTMLCanvasElement, strength: number): HTMLCanvasElement | null {
@@ -147,20 +156,13 @@ export function cutOut(photo: HTMLCanvasElement, strength: number): HTMLCanvasEl
 }
 function encode(c: HTMLCanvasElement, cut: boolean, most: number): string {
   for (let k = 1; ; k *= 0.8) {
-    const d = canvas(c.width * k, c.height * k);
-    const x = d.getContext("2d")!;
-    x.imageSmoothingQuality = "high";
-    x.drawImage(c, 0, 0, d.width, d.height);
+    const d = resize(c, c.width, c.height, Math.max(c.width, c.height) * k);
     // Safari can't write WebP and gives a PNG back; both keep the see-through part
     const url = d.toDataURL(cut ? "image/webp" : "image/jpeg", 0.86);
     if (url.length < most || k < 0.2) return url;
   }
 }
 export function forSaving(c: HTMLCanvasElement, cut: boolean) {
-  const k = Math.min(1, SMALL / Math.max(c.width, c.height));
-  const small = canvas(c.width * k, c.height * k);
-  const x = small.getContext("2d")!;
-  x.imageSmoothingQuality = "high";
-  x.drawImage(c, 0, 0, small.width, small.height);
+  const small = resize(c, c.width, c.height, SMALL);
   return { photo: encode(c, cut, 1_150_000), thumb: encode(small, cut, 190_000), cut };
 }

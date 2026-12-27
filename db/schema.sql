@@ -136,3 +136,8 @@ create table if not exists report (
   reason text not null check (char_length(reason) between 1 and 300), closed boolean not null default false, created_at timestamptz not null default now()
 );
 create index if not exists report_open on report(created_at) where not closed;
+
+-- the picture behind the shelves; null means "guess from the name of the case"
+alter table glass_case add column if not exists scene text check (scene in ('plain', 'city', 'midnight', 'castle', 'space', 'forest', 'desert'));
+-- where a figure stands after its owner arranged the case; null means new, at the front
+alter table fig add column if not exists position int;

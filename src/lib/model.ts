@@ -27,11 +27,14 @@ export interface Fig {
   liked: boolean;
   /** not owned yet: shown as a shadow and left out of the spending */
   wanted: boolean;
+  /** when it was added, in milliseconds */
+  at: number;
 }
 export interface GlassCase {
   id: string;
   name: string;
   color: Color;
+  scene: Scene;
   count: number;
   /** null when the viewer may not see prices */
   total: number | null;
@@ -65,3 +68,25 @@ export const plural = (n: number, word: string) =>
   `${n.toLocaleString("en-US")} ${n === 1 ? word : `${word}s`}`;
 /** Up to this many figures, a case opens close up. */
 export const CLOSE_UP_LIMIT = 18;
+
+export const SCENES = ["plain", "city", "midnight", "castle", "space", "forest", "desert"] as const;
+export type Scene = (typeof SCENES)[number];
+export const SCENE_NAME: Record<Scene, string> = {
+  plain: "Clear",
+  city: "City",
+  midnight: "Midnight",
+  castle: "Castle",
+  space: "Space",
+  forest: "Forest",
+  desert: "Desert",
+};
+const HINTS: [Scene, RegExp][] = [
+  ["midnight", /\b(dc|batman|gotham|justice|joker|night|horror)\b/i],
+  ["city", /\b(marvel|avengers?|spider.?\w*|hero(es)?|x.?men|city|town|police|racers?)\b/i],
+  ["castle", /\b(harry|potter|hogwarts|magic|wizards?|castle|knights?|rings|hobbit|fantasy|princess)\b/i],
+  ["space", /\b(star ?wars|space|galaxy|aliens?|jedi|moon|mandalorian|robots?)\b/i],
+  ["forest", /\b(ninja\w*|forest|jungle|jurassic|dino\w*|elves|farm|animals?|minecraft)\b/i],
+  ["desert", /\b(indiana|pirates?|desert|egypt|western|cowboys?)\b/i],
+];
+/** The backdrop that fits a name, for cases whose owner has not picked one. */
+export const guessScene = (name: string): Scene => HINTS.find(([, r]) => r.test(name))?.[0] ?? "plain";

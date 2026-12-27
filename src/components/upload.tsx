@@ -1,9 +1,9 @@
 "use client";
-/* eslint-disable @next/next/no-img-element -- previews made in the browser */
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { CAREFUL, cutOut, forSaving, openPhoto } from "@/lib/photo";
+import { openPhoto } from "@/lib/photo";
 import { addFig } from "@/lib/server/actions";
+import { PhotoTools, type Ready } from "./photo-tools";
 import { Modal, readPrice, useSave } from "./ui";
 
 export interface CaseChoice {
@@ -54,8 +54,8 @@ export function UploadDialog({ cases, caseId, currency, files, onSaved, onClose 
       ) : (
         <>
           <p className="mt-3 mb-7">
-            Stand your figure in front of something plain and fit all of it in the photo. Got a whole crew?
-            Pick up to 50 photos at once.
+            Stand your figure in front of something plain. You can crop the photo in the next step. Got a
+            whole crew? Pick up to 50 photos at once.
           </p>
           <input
             ref={pick}
@@ -97,33 +97,25 @@ function Review({
   onSaved: (id: string, caseId: string) => void;
 }) {
   const [photo, setPhoto] = useState<HTMLCanvasElement | null>(null);
-  const [cut, setCut] = useState<HTMLCanvasElement | null>(null);
-  const [views, setViews] = useState({ before: "", after: "" });
-  const [state, setState] = useState<"opening" | "ready" | "bad">("opening");
-  const [whole, setWhole] = useState(false);
+  const [bad, setBad] = useState(false);
+  const picture = useRef<Ready>(null);
+  const onReady = useCallback((r: Ready) => {
+    picture.current = r;
+  }, []);
   const { busy, save } = useSave();
 
   useEffect(() => {
     let here = true;
     openPhoto(file).then(
-      (c) => {
-        if (!here) return;
-        const k = cutOut(c, CAREFUL);
-        setPhoto(c);
-        setCut(k);
-        setWhole(!k);
-        setViews({ before: c.toDataURL("image/jpeg", 0.8), after: k?.toDataURL() ?? "" });
-        setState("ready");
-      },
-      () => here && setState("bad"),
+      (c) => here && setPhoto(c),
+      () => here && setBad(true),
     );
     return () => {
       here = false;
     };
   }, [file]);
 
-  if (state === "opening") return <p className="mt-4">Opening the photo</p>;
-  if (state === "bad" || !photo)
+  if (bad)
     return (
       <>
         <p className="mt-3 mb-7">
@@ -134,19 +126,14 @@ function Review({
         </button>
       </>
     );
-  const recut = (strength: number) => {
-    const k = cutOut(photo, strength);
-    setCut(k);
-    setViews((v) => ({ ...v, after: k?.toDataURL() ?? "" }));
-  };
-  const useCut = !whole && !!cut;
+  if (!photo) return <p className="mt-4">Opening the photo</p>;
   return (
     <form
       onSubmit={(e) => {
         e.preventDefault();
         const f = new FormData(e.currentTarget);
         const to = String(f.get("case"));
-        const image = forSaving(useCut ? cut : photo, useCut);
+        const image = picture.current!();
         save(
           () =>
             addFig({ caseId: to, name: String(f.get("name")), price: readPrice(f.get("price")), ...image }),
@@ -154,41 +141,7 @@ function Review({
         );
       }}
     >
-      <div className="pair">
-        <figure>
-          <div>
-            <img src={views.before} alt="Your photo" />
-          </div>
-          Your photo
-        </figure>
-        <figure>
-          <div>
-            {whole || !views.after ? (
-              <img src={views.before} alt="The whole photo" className="border-4 border-white" />
-            ) : (
-              <img src={views.after} alt="The figure without its background" />
-            )}
-          </div>
-          In the case
-        </figure>
-      </div>
-      {!whole && (
-        <label className="!mt-0">
-          {cut ? "Remove less or more" : "Nothing was cut out. Move this, or keep the whole photo"}
-          <input
-            type="range"
-            min={0}
-            max={100}
-            step={5}
-            defaultValue={CAREFUL}
-            onChange={(e) => recut(Number(e.target.value))}
-          />
-        </label>
-      )}
-      <label className="check !mt-2">
-        <input type="checkbox" checked={whole} onChange={(e) => setWhole(e.target.checked)} /> Keep the whole
-        photo
-      </label>
+      <PhotoTools photo={photo} onReady={onReady} />
       <label>
         Name
         <input name="name" required maxLength={80} placeholder="Who is this?" autoComplete="off" />
