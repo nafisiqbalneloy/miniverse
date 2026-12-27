@@ -54,8 +54,8 @@ export function UploadDialog({ cases, caseId, currency, files, onSaved, onClose 
       ) : (
         <>
           <p className="mt-3 mb-7">
-            Put the figure on a plain background and keep all of it in the photo. You can choose many photos
-            at once.
+            Stand your figure in front of something plain and fit all of it in the photo. Got a whole crew?
+            Pick up to 50 photos at once.
           </p>
           <input
             ref={pick}
@@ -191,7 +191,7 @@ function Review({
       </label>
       <label>
         Name
-        <input name="name" required maxLength={80} placeholder="What is it called?" autoComplete="off" />
+        <input name="name" required maxLength={80} placeholder="Who is this?" autoComplete="off" />
       </label>
       <div className="grid gap-x-4 sm:grid-cols-2">
         <label>

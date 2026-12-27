@@ -10,7 +10,7 @@ export default async function Page({ searchParams }: PageProps<"/explore">) {
   const people = await explore(await getViewer(), text);
   return (
     <>
-      <h1>Explore collections</h1>
+      <h1>See what others collect</h1>
       <form className="tools mt-8 max-w-xl" role="search">
         <input
           type="search"
@@ -25,7 +25,7 @@ export default async function Page({ searchParams }: PageProps<"/explore">) {
         <Collectors people={people} />
       ) : (
         <p className="muted">
-          {text ? `No collector called “${text}”.` : "No open collections yet. Yours could be the first."}
+          {text ? `No collector called “${text}”.` : "No cases to visit yet. Yours could be the first one."}
         </p>
       )}
     </>

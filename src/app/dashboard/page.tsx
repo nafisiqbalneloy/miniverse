@@ -48,7 +48,7 @@ export default async function Page() {
         <section className="spend" aria-label="Spending">
           <div className="total">{money(me.currency, spent)} spent</div>
           <p className="muted">
-            {unpriced > 0 && `${unpriced} without a price. `}Only you can see this total.
+            {unpriced > 0 && `${unpriced} without a price. `}Our little secret: only you can see this.
           </p>
           {paid.length > 0 && (
             <div className="bar overflow-x-auto pt-2">
@@ -69,7 +69,9 @@ export default async function Page() {
       <div className="dash">
         <section aria-label="Your cases">
           {!cases.length && (
-            <p className="mb-6">Build your first case, then add photos of your figures to it.</p>
+            <p className="mb-6">
+              Every big collection starts with one case. Build yours, then move the first figure in.
+            </p>
           )}
           <div className="cases">
             {cases.map((c) => (
@@ -100,7 +102,7 @@ export default async function Page() {
             </ul>
           ) : (
             <p className="muted mt-3">
-              When a friend adds a figure, you see it here.{" "}
+              All quiet for now. Add some friends and their new figures turn up here.{" "}
               <Link href="/explore" className="link">
                 Find collectors
               </Link>

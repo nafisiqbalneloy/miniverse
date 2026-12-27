@@ -214,11 +214,11 @@ export function CaseView({
       <p className="muted mt-6">
         {mine
           ? c.count
-            ? "Drop photos anywhere on this page to add them. Tap a figure to change its price."
-            : "This case is empty. Press the + and add your first figure."
+            ? "Drop photos anywhere on this page to add more. Tap a figure to change its name or price."
+            : "Plenty of room in here. Press the + and move your first figure in."
           : c.count
-            ? "Tap a figure to see it bigger."
-            : "This case is still empty."}
+            ? "Tap a figure for a closer look."
+            : "Nobody has moved in yet. Come back soon."}
       </p>
       {tip && !near && (
         <div id="tip" style={{ left: tip.x, top: tip.y }}>

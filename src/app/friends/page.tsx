@@ -37,7 +37,9 @@ export default async function Page() {
       {friends.length ? (
         <Collectors people={friends} />
       ) : (
-        <p className="muted mt-9">No friends yet. Open a collection you like and press “Add friend”.</p>
+        <p className="muted mt-9">
+          No friends yet. Visit a case you like and press “Add friend” to say hello.
+        </p>
       )}
     </>
   );
