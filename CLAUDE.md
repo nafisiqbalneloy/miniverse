@@ -10,7 +10,7 @@ Like Letterboxd for minifigures: upload a photo, it goes into your own glass cas
 - Look: soft brick colours, studded brick buttons, clear glass cases. Day is pale blue with brick clouds; night (cookie `theme`) is dark and the cases glow. Colours are variables in `src/app/globals.css`, in the components layer, so Tailwind utilities win. Bricks and tags keep dark letters at night (`--brick-ink`). No stripes or glare over the figures.
 - Each case has a backdrop (`scene`), guessed from its name until the owner picks one. They are our own drawings from `scripts/draw-backdrops.py`; no real logos, buildings or characters.
 - Motion: glass doors slide open on a case, a new figure drops in with brick confetti, likes pop, the headline builds itself. All of it stops with "reduce motion".
-- On phones the menu sits at the bottom. Owners arrange figures by dragging (`position`), and crop photos on upload or later (`photo-tools.tsx`).
+- On phones the menu sits at the bottom. Owners arrange figures by dragging (`position`), The background of a photo goes away by itself on upload (`photo-tools.tsx`); picking the figure with a box is only a fallback. The owner did not understand cropping, so keep it automatic.
 - Example figures are our own characters in classic yellow (`public/figures/`). Never copy LEGO's figure shape, logos or real characters, and never add shop or catalogue pictures.
 - Owner dislikes generic "AI" design. After changing code run `npm run format`.
 
@@ -18,10 +18,10 @@ Like Letterboxd for minifigures: upload a photo, it goes into your own glass cas
 - `db/schema.sql` is idempotent and runs before every build (`scripts/migrate.mjs`). Additive only. Tables of the old features are still there with people's data.
 - `src/lib/server/data.ts` is the only place screens read data, so privacy rules live there: closed collections and blocked people see nothing, prices go to visitors only when the case has them on. Account ids never go to the browser, usernames do.
 - `src/lib/server/actions.ts` is the only place data is changed. Every action checks the session, ownership and input.
-- Photos are cut out and shrunk in the browser (`src/lib/photo.ts`), stored in `photo` with a small copy, served by `/api/photo/[id]` after an access check.
+- Photos are cut out and shrunk in the browser: `src/lib/cutout.ts` runs the small U-2-Net model (`public/cutout/figure.onnx`, Apache 2.0) in a worker, looks once at the whole photo and six times close to the figure, and averages. `photo.ts` has a simple fallback and the shrinking. They are stored in `photo` with a small copy, served by `/api/photo/[id]` after an access check.
 - The login key is `BETTER_AUTH_SECRET`, or is derived from `DATABASE_URL` when that is not set (changing the database password then logs everyone out).
 - `DATABASE_URL` comes from the Neon integration in Vercel. Never print or copy it.
 - `/reports` is for people in `ADMIN_EMAILS` whose email is verified.
-- Not built: password reset by email (needs an email service), AI background removal, naming a figure from its photo.
+- Not built: password reset by email (needs an email service), naming a figure from its photo.
 
 Commits: always authored as the owner, `Nafis Iqbal Neloy <162834266+nafisiqbalneloy@users.noreply.github.com>`, with no Claude co-author line (owner asked).

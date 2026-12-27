@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { warmUp } from "@/lib/cutout";
 import { openPhoto } from "@/lib/photo";
 import { addFig } from "@/lib/server/actions";
 import { PhotoTools, type Ready } from "./photo-tools";
@@ -21,13 +22,14 @@ interface Props {
   onClose: () => void;
 }
 
-/** Choose photos, check the cut-out, name each figure and put it in a case. */
+/** Choose photos, see the background disappear, name each figure and put it in a case. */
 export function UploadDialog({ cases, caseId, currency, files, onSaved, onClose }: Props) {
   const [queue, setQueue] = useState(files ?? []);
   const [at, setAt] = useState(0);
   const [into, setInto] = useState(caseId ?? cases[0]?.id);
   const pick = useRef<HTMLInputElement>(null);
   const file = queue[at];
+  useEffect(() => void warmUp(), []);
   return (
     <Modal
       title={
@@ -54,8 +56,8 @@ export function UploadDialog({ cases, caseId, currency, files, onSaved, onClose 
       ) : (
         <>
           <p className="mt-3 mb-7">
-            Stand your figure in front of something plain. You can crop the photo in the next step. Got a
-            whole crew? Pick up to 50 photos at once.
+            Any photo is fine. The background goes away by itself. Got a whole crew? Pick up to 50 photos at
+            once.
           </p>
           <input
             ref={pick}
@@ -133,10 +135,14 @@ function Review({
         e.preventDefault();
         const f = new FormData(e.currentTarget);
         const to = String(f.get("case"));
-        const image = picture.current!();
         save(
-          () =>
-            addFig({ caseId: to, name: String(f.get("name")), price: readPrice(f.get("price")), ...image }),
+          async () =>
+            addFig({
+              caseId: to,
+              name: String(f.get("name")),
+              price: readPrice(f.get("price")),
+              ...(await picture.current!()),
+            }),
           (r) => onSaved(r.id!, to),
         );
       }}

@@ -14,7 +14,7 @@
 
 ## What you can do
 
-- **Upload photos.** Choose one or many. Drag a box around the figure and the site cuts out a plain background. You can also crop a photo that is already in a case.
+- **Upload photos.** Choose one or many. The background goes away by itself, in your own browser. It also works on a photo that is already in a case.
 - **Build glass cases.** One for each theme, or one big one. Pick a backdrop such as a city, a castle or space, drag the figures where you want them, and turn on night mode to see the cases glow. Big cases have search and sorting.
 - **Track prices.** Each figure has a price tag. Your dashboard shows what you spent, in total and per case. Only you see the total, and visitors see price tags only if you turn them on for a case.
 - **Visit others.** Anyone can look at open collections, without an account. Members can like figures and add friends.

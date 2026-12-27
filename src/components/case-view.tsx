@@ -430,7 +430,7 @@ function EditFig({
                 className="b [--c:var(--yel)]"
                 onClick={() => open(fetch(fig.src).then((r) => r.blob()))}
               >
-                Crop photo
+                Remove background
               </button>
             )}
             <button type="button" className="b" onClick={() => pick.current?.click()}>
@@ -450,16 +450,15 @@ function EditFig({
         onSubmit={(e) => {
           e.preventDefault();
           const f = new FormData(e.currentTarget);
-          const image = photo ? picture.current?.() : undefined;
           save(
-            () =>
+            async () =>
               editFig({
                 id: fig.id,
                 name: String(f.get("name")),
                 price: readPrice(f.get("price")),
                 caseId: String(f.get("case")),
                 wanted: f.has("wanted"),
-                image,
+                image: photo ? await picture.current?.() : undefined,
               }),
             onClose,
           );

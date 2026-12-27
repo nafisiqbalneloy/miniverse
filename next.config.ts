@@ -16,10 +16,18 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        // the cut-out model is large and rarely changes, so browsers keep it
+        source: "/cutout/:file",
+        headers: [{ key: "Cache-Control", value: "public, max-age=2592000" }],
+      },
+      {
         source: "/:path*",
         headers: [
           { key: "X-Frame-Options", value: "DENY" },
           { key: "X-Content-Type-Options", value: "nosniff" },
+          // these two let the cut-out use several processor cores; everything on the page must come from this site
+          { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+          { key: "Cross-Origin-Embedder-Policy", value: "require-corp" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
         ],
       },
