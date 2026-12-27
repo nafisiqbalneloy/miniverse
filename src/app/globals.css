@@ -313,7 +313,7 @@
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
     gap: 36px;
-    align-items: end;
+    align-items: start;
   }
   .how h3 {
     font-size: 20px;
@@ -827,5 +827,41 @@
     font-weight: 700;
     transform: translate(-50%, -115%);
     white-space: nowrap;
+  }
+
+  .secret {
+    position: relative;
+    display: block;
+  }
+  .secret button {
+    position: absolute;
+    right: 4px;
+    bottom: 2px;
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    background: none;
+    color: var(--soft);
+  }
+  .secret svg {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+  label .secret input {
+    padding-right: 52px;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
   }
 }

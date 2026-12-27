@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
+import { Password } from "./password";
 
 export function AuthForm({
   signup,
@@ -66,7 +67,7 @@ export function AuthForm({
   }
   return (
     <div className="mx-auto w-full max-w-md">
-      <h1>{signup ? "Start your collection" : "Welcome back"}</h1>
+      <h1>{signup ? "Your first case is waiting" : "Welcome back, collector"}</h1>
       <div className="box mt-8 grid gap-5">
         {error && (
           <p role="alert" className="error">
@@ -94,9 +95,8 @@ export function AuthForm({
           </label>
           <label>
             Password
-            <input
+            <Password
               name="password"
-              type="password"
               autoComplete={signup ? "new-password" : "current-password"}
               required
               minLength={signup ? 8 : 1}
@@ -105,7 +105,8 @@ export function AuthForm({
           </label>
           {signup && (
             <p className="muted mt-2 text-[15px]">
-              At least 8 characters. Keep it safe, there is no reset by email yet.
+              At least 8 characters. Tap the eye to check it, and keep it safe: there is no reset by email
+              yet.
             </p>
           )}
           <button className="b mt-7 w-full [--c:var(--grn)]" disabled={busy}>
@@ -114,7 +115,7 @@ export function AuthForm({
         </form>
       </div>
       <p className="mt-6">
-        {signup ? "Already have an account? " : "New here? "}
+        {signup ? "Been here before?  " : "First visit?  "}
         <Link href={signup ? "/login" : "/signup"} className="link">
           {signup ? "Log in" : "Create an account"}
         </Link>

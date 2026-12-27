@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
 import { CURRENCIES, type Me } from "@/lib/model";
 import { saveProfile, saveSettings } from "@/lib/server/actions";
+import { Password } from "./password";
 import { BlockButton } from "./person";
 import { Sure, useSave } from "./ui";
 
@@ -157,7 +158,7 @@ export function SettingsForm({
           >
             <label>
               Your password
-              <input name="password" type="password" autoComplete="current-password" required />
+              <Password name="password" autoComplete="current-password" required />
             </label>
             <div className="row mt-6">
               <button className="b [--c:var(--red)]">Delete for good</button>
