@@ -1,17 +1,21 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { toast } from "sonner";
 import { CLOSE_UP_LIMIT, money, plural, type Fig, type GlassCase } from "@/lib/model";
-import { editFig, removeFig } from "@/lib/server/actions";
+import { openPhoto } from "@/lib/photo";
+import { arrangeCase, editFig, removeFig } from "@/lib/server/actions";
 import { CaseForm } from "./case-form";
-import { CaseFrame, FigPicture, Heart } from "./glass-case";
+import { CaseFrame, FigPicture, Ghosts, Heart } from "./glass-case";
 import { Like } from "./like";
 import { ReportButton } from "./person";
+import { PhotoTools, type Ready } from "./photo-tools";
 import { Modal, readPrice, Sure, useSave } from "./ui";
 import { UploadDialog, type CaseChoice } from "./upload";
 
 const ORDER = {
-  new: ["Newest first", () => 0],
+  own: ["Case order", () => 0],
+  new: ["Newest first", (a: Fig, b: Fig) => b.at - a.at],
   price: ["Highest price", (a: Fig, b: Fig) => (b.price ?? -1) - (a.price ?? -1)],
   likes: ["Most liked", (a: Fig, b: Fig) => b.likes - a.likes],
   name: ["Name", (a: Fig, b: Fig) => a.name.localeCompare(b.name, undefined, { numeric: true })],
@@ -34,15 +38,20 @@ export function CaseView({
   const prices = mine || c.showPrices;
   const [near, setNear] = useState(c.count <= CLOSE_UP_LIMIT);
   const [find, setFind] = useState("");
-  const [order, setOrder] = useState<keyof typeof ORDER>("new");
+  const [order, setOrder] = useState<keyof typeof ORDER>("own");
   const [adding, setAdding] = useState<File[] | null>(null);
   const [changing, setChanging] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
   const [fresh, setFresh] = useState<string | null>(null);
+  const [round, setRound] = useState(0);
+  /** the new order while the owner is moving figures */
+  const [moved, setMoved] = useState<string[] | null>(null);
+  const [held, setHeld] = useState<string | null>(null);
+  const { busy, save } = useSave();
   const [tip, setTip] = useState<{ text: string; x: number; y: number } | null>(null);
   const busyDialog = useRef(false);
   useEffect(() => {
-    busyDialog.current = !!adding || changing || !!openId;
+    busyDialog.current = !!adding || changing || !!openId || !!moved;
   });
 
   // photos can be dropped anywhere on the page
@@ -63,16 +72,17 @@ export function CaseView({
   }, [mine]);
   useEffect(() => {
     if (!fresh) return;
-    const t = setTimeout(() => setFresh(null), 1700);
+    const t = setTimeout(() => setFresh(null), 3400);
     return () => clearTimeout(t);
   }, [fresh]);
 
   const tools = c.count > 12;
   const list = useMemo(() => {
+    if (moved) return moved.flatMap((id) => c.figs.find((f) => f.id === id) ?? []);
     if (!tools) return c.figs;
     const q = find.trim().toLowerCase();
     return c.figs.filter((f) => f.name.toLowerCase().includes(q)).sort(ORDER[order][1]);
-  }, [c.figs, tools, find, order]);
+  }, [c.figs, tools, find, order, moved]);
   const shown = c.figs.find((f) => f.id === openId);
   const label = (f: Fig) =>
     `${f.name}${f.wanted ? ", still missing" : ""}${prices && f.price !== null ? `, ${money(owner.currency, f.price)}` : ""}`;
@@ -83,6 +93,40 @@ export function CaseView({
       x: Math.max(100, Math.min(window.innerWidth - 100, r.left + r.width / 2)),
       y: r.top,
     });
+  };
+
+  const place = (id: string, to: number) =>
+    setMoved((now) => {
+      if (!now) return now;
+      const rest = now.filter((x) => x !== id);
+      rest.splice(Math.max(0, Math.min(rest.length, to)), 0, id);
+      return rest;
+    });
+  const idAt = (el: Element | null) => el?.closest<HTMLElement>("[data-id]")?.dataset.id;
+  /** Moving works with a mouse, a finger, and the arrow keys. */
+  const moving = moved && {
+    onPointerDown: (e: React.PointerEvent<HTMLDivElement>) => {
+      const id = idAt(e.target as Element);
+      if (!id) return;
+      e.currentTarget.setPointerCapture(e.pointerId);
+      setHeld(id);
+    },
+    onPointerMove: (e: React.PointerEvent) => {
+      if (!held) return;
+      if (e.clientY < 90) window.scrollBy(0, -14);
+      if (e.clientY > window.innerHeight - 90) window.scrollBy(0, 14);
+      const over = idAt(document.elementFromPoint(e.clientX, e.clientY));
+      if (over && over !== held) place(held, moved.indexOf(over));
+    },
+    onPointerUp: () => setHeld(null),
+    onPointerCancel: () => setHeld(null),
+    onKeyDown: (e: React.KeyboardEvent) => {
+      const id = idAt(e.target as Element);
+      const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+      if (!id || !step) return;
+      e.preventDefault();
+      place(id, moved.indexOf(id) + step);
+    },
   };
 
   return (
@@ -99,8 +143,42 @@ export function CaseView({
             </p>
           )}
         </div>
-        {mine && (
+        {moved && (
           <div className="row">
+            <button
+              type="button"
+              className="b [--c:var(--grn)]"
+              disabled={busy}
+              onClick={() =>
+                save(
+                  () => arrangeCase(c.id, moved),
+                  () => setMoved(null),
+                )
+              }
+            >
+              Save this order
+            </button>
+            <button type="button" className="b" disabled={busy} onClick={() => setMoved(null)}>
+              Cancel
+            </button>
+          </div>
+        )}
+        {mine && !moved && (
+          <div className="row">
+            {c.count > 1 && (
+              <button
+                type="button"
+                className="b"
+                onClick={() => {
+                  setFind("");
+                  setOrder("own");
+                  setTip(null);
+                  setMoved(c.figs.map((f) => f.id));
+                }}
+              >
+                Arrange
+              </button>
+            )}
             <button type="button" className="b" onClick={() => setChanging(true)}>
               Change case
             </button>
@@ -110,7 +188,7 @@ export function CaseView({
           </div>
         )}
       </div>
-      {tools && (
+      {tools && !moved && (
         <div className="tools">
           <input
             type="search"
@@ -143,82 +221,95 @@ export function CaseView({
       {find && !list.length ? (
         <p className="py-10">No figure called “{find}” in this case.</p>
       ) : (
-        <CaseFrame
-          color={c.color}
-          label={c.name}
-          right={`${find ? `${list.length} of ` : ""}${plural(c.count, "figure")}${c.total !== null ? `, ${money(owner.currency, c.total)}` : ""}`}
-          view={near ? (prices ? "near" : "near plain") : "whole"}
-          rows={near && tools ? 1 : 2}
-          open={!!fresh}
-        >
-          {list.map((f) => (
-            <div key={f.id} className={`slot ${f.id === fresh ? "drop" : ""}`}>
-              {near &&
-                (mine ? (
-                  f.likes > 0 && (
-                    <span className="heart" aria-label={plural(f.likes, "like")}>
-                      <Heart />
-                      {f.likes}
+        <div className={moved ? "arranging" : ""} {...moving}>
+          <CaseFrame
+            color={c.color}
+            scene={c.scene}
+            doors={round}
+            label={c.name}
+            right={`${find ? `${list.length} of ` : ""}${plural(c.count, "figure")}${c.total !== null ? `, ${money(owner.currency, c.total)}` : ""}`}
+            view={near ? (prices ? "near" : "near plain") : "whole"}
+            rows={near && tools ? 1 : 2}
+          >
+            {list.map((f) => (
+              <div
+                key={f.id}
+                data-id={f.id}
+                className={`slot ${f.id === fresh ? "drop" : ""} ${f.id === held ? "held" : ""}`}
+              >
+                {f.id === fresh && <Confetti />}
+                {near &&
+                  (mine ? (
+                    f.likes > 0 && (
+                      <span className="heart" aria-label={plural(f.likes, "like")}>
+                        <Heart />
+                        {f.likes}
+                      </span>
+                    )
+                  ) : (
+                    <Like fig={f} loggedIn={loggedIn} className="heart" />
+                  ))}
+                <button
+                  type="button"
+                  className="pic"
+                  aria-label={label(f)}
+                  onClick={() => {
+                    if (moved) return;
+                    setTip(null);
+                    setOpenId(f.id);
+                  }}
+                  {...(!near &&
+                    !moved && {
+                      onMouseEnter: point(f),
+                      onFocus: point(f),
+                      onMouseLeave: () => setTip(null),
+                      onBlur: () => setTip(null),
+                    })}
+                >
+                  <FigPicture fig={f} small={!near} />
+                  <span className="stand" />
+                  {near && prices && (
+                    <span className={`tag ${f.wanted || f.price === null ? "none" : ""}`}>
+                      {f.wanted
+                        ? "Missing"
+                        : f.price === null
+                          ? mine
+                            ? "Add price"
+                            : "No price"
+                          : money(owner.currency, f.price)}
                     </span>
-                  )
-                ) : (
-                  <Like fig={f} loggedIn={loggedIn} className="heart" />
-                ))}
-              <button
-                type="button"
-                className="pic"
-                aria-label={label(f)}
-                onClick={() => {
-                  setTip(null);
-                  setOpenId(f.id);
-                }}
-                {...(!near && {
-                  onMouseEnter: point(f),
-                  onFocus: point(f),
-                  onMouseLeave: () => setTip(null),
-                  onBlur: () => setTip(null),
-                })}
-              >
-                <FigPicture fig={f} small={!near} />
-                <span className="stand" />
-                {near && prices && (
-                  <span className={`tag ${f.wanted || f.price === null ? "none" : ""}`}>
-                    {f.wanted
-                      ? "Missing"
-                      : f.price === null
-                        ? mine
-                          ? "Add price"
-                          : "No price"
-                        : money(owner.currency, f.price)}
-                  </span>
-                )}
-              </button>
-            </div>
-          ))}
-          {mine && !find && (
-            <div className="slot">
-              <button
-                type="button"
-                className="pic"
-                aria-label="Add a photo here"
-                onClick={() => setAdding([])}
-              >
-                <span className="plus">+</span>
-                <span className="stand" />
-                {near && <span className="h-8" />}
-              </button>
-            </div>
-          )}
-        </CaseFrame>
+                  )}
+                </button>
+              </div>
+            ))}
+            {mine && !find && !moved && (
+              <div className="slot">
+                <button
+                  type="button"
+                  className="pic"
+                  aria-label="Add a photo here"
+                  onClick={() => setAdding([])}
+                >
+                  <span className="plus">+</span>
+                  <span className="stand" />
+                  {near && <span className="h-8" />}
+                </button>
+              </div>
+            )}
+            {!c.count && <Ghosts n={mine ? 11 : 6} />}
+          </CaseFrame>
+        </div>
       )}
       <p className="muted mt-6">
-        {mine
-          ? c.count
-            ? "Drop photos anywhere on this page to add more. Tap a figure to change its name or price."
-            : "Plenty of room in here. Press the + and move your first figure in."
-          : c.count
-            ? "Tap a figure for a closer look."
-            : "Nobody has moved in yet. Come back soon."}
+        {moved
+          ? "Drag a figure to its new spot. With a keyboard, use the left and right arrows."
+          : mine
+            ? c.count
+              ? "Drop photos anywhere on this page to add more. Tap a figure to change its name or price."
+              : "Plenty of room in here. Press the + and move your first figure in."
+            : c.count
+              ? "Tap a figure for a closer look."
+              : "Nobody has moved in yet. Come back soon."}
       </p>
       {tip && !near && (
         <div id="tip" style={{ left: tip.x, top: tip.y }}>
@@ -231,7 +322,11 @@ export function CaseView({
           caseId={c.id}
           currency={owner.currency}
           files={adding}
-          onSaved={(id, to) => to === c.id && setFresh(id)}
+          onSaved={(id, to) => {
+            if (to !== c.id) return;
+            setFresh(id);
+            setRound((n) => n + 1);
+          }}
           onClose={() => setAdding(null)}
         />
       )}
@@ -262,6 +357,31 @@ export function CaseView({
   );
 }
 
+const PIECES = ["--red", "--yel", "--blu", "--grn", "--vio", "--org"];
+/** Little bricks that burst out when a figure lands. */
+function Confetti() {
+  return (
+    <span className="confetti" aria-hidden>
+      {Array.from({ length: 26 }, (_, i) => {
+        const angle = (i / 26) * Math.PI * 2;
+        const far = 70 + ((i * 37) % 60);
+        return (
+          <i
+            key={i}
+            style={
+              {
+                "--c": `var(${PIECES[i % 6]})`,
+                "--x": `${Math.round(Math.cos(angle) * far)}px`,
+                "--y": `${Math.round(Math.sin(angle) * far - 70)}px`,
+                "--r": `${(i * 73) % 360}deg`,
+              } as React.CSSProperties
+            }
+          />
+        );
+      })}
+    </span>
+  );
+}
 function BigPicture({ fig }: { fig: Fig }) {
   return (
     <div className="pair !grid-cols-1">
@@ -285,14 +405,52 @@ function EditFig({
   onClose: () => void;
 }) {
   const { busy, save } = useSave();
+  const [photo, setPhoto] = useState<HTMLCanvasElement | null>(null);
+  const picture = useRef<Ready>(null);
+  const onReady = useCallback((r: Ready) => {
+    picture.current = r;
+  }, []);
+  const pick = useRef<HTMLInputElement>(null);
+  const open = (file: Promise<Blob>) =>
+    void file
+      .then(openPhoto)
+      .then(setPhoto, () => toast.error("That photo could not be opened. Use a JPG or PNG."));
   return (
     <Modal title={fig.name} onClose={onClose}>
-      <BigPicture fig={fig} />
-      <p>{plural(fig.likes, "like")}</p>
+      {photo ? (
+        <PhotoTools key={photo.width + photo.height * 7} photo={photo} onReady={onReady} />
+      ) : (
+        <>
+          <BigPicture fig={fig} />
+          <div className="row">
+            <p className="mr-auto">{plural(fig.likes, "like")}</p>
+            {fig.kind === "photo" && (
+              <button
+                type="button"
+                className="b [--c:var(--yel)]"
+                onClick={() => open(fetch(fig.src).then((r) => r.blob()))}
+              >
+                Crop photo
+              </button>
+            )}
+            <button type="button" className="b" onClick={() => pick.current?.click()}>
+              New photo
+            </button>
+          </div>
+          <input
+            ref={pick}
+            type="file"
+            accept="image/*"
+            hidden
+            onChange={(e) => e.target.files?.[0] && open(Promise.resolve(e.target.files[0]))}
+          />
+        </>
+      )}
       <form
         onSubmit={(e) => {
           e.preventDefault();
           const f = new FormData(e.currentTarget);
+          const image = photo ? picture.current?.() : undefined;
           save(
             () =>
               editFig({
@@ -301,6 +459,7 @@ function EditFig({
                 price: readPrice(f.get("price")),
                 caseId: String(f.get("case")),
                 wanted: f.has("wanted"),
+                image,
               }),
             onClose,
           );

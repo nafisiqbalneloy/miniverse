@@ -1,6 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- photos come from our own route with an access check */
 import Link from "next/link";
-import type { Color, Fig, GlassCase } from "@/lib/model";
+import type { Color, Fig, GlassCase, Scene } from "@/lib/model";
 import { money, plural } from "@/lib/model";
 
 /** The brick colours are named in globals.css. */
@@ -40,46 +40,72 @@ export function CaseFrame({
   right,
   view,
   rows,
-  open,
+  scene = "plain",
+  doors,
   children,
 }: {
   color: Color;
   label: string;
   right?: string;
-  view: "near" | "near plain" | "whole" | "few" | "many" | "hall" | "trio";
+  view: "near" | "near plain" | "whole" | "few" | "mid" | "many" | "hall" | "trio";
   rows: number;
-  open?: boolean;
+  scene?: Scene;
+  /** Glass doors that slide open. Change the number to play it again. */
+  doors?: number;
   children?: React.ReactNode;
 }) {
   return (
-    <div className={`case ${open ? "open" : ""}`} style={{ "--c": paint(color) } as Style}>
+    <div className="case" style={{ "--c": paint(color) } as Style}>
       <div className="plate">
         <span className="truncate">{label}</span>
         <span className="shrink-0 pl-3">{right}</span>
       </div>
-      <div className="glass">
+      <div className={`glass s-${scene}`}>
         <div className={`shelves ${view}`} style={{ "--rows": rows } as Style}>
           {children}
         </div>
         <div className="shine" />
+        {doors !== undefined && (
+          <div className="doors" key={doors} aria-hidden>
+            <i />
+            <i />
+          </div>
+        )}
       </div>
       <div className="plate base" />
     </div>
   );
 }
+const CAST = ["comet", "pocket", "thistle", "volt", "pip", "zib", "ember", "basil", "nova", "rani", "fern"];
+/** Faint figures on empty shelves, so there is something to fill in. */
+export function Ghosts({ n }: { n: number }) {
+  return CAST.slice(0, n).map((k) => (
+    <span key={k} className="slot ghost" aria-hidden>
+      <img src={`/figures/${k}.webp`} alt="" className="drawn" />
+      <span className="stand" />
+    </span>
+  ));
+}
 /** A small case that opens the real one. */
 export function CaseCard({ c, currency }: { c: GlassCase; currency?: string }) {
-  const many = c.count > 8;
+  const [view, rows, most] =
+    c.count > 15
+      ? (["many", 4, 40] as const)
+      : c.count > 8
+        ? (["mid", 3, 15] as const)
+        : (["few", 2, 8] as const);
   return (
     <Link href={`/case/${c.id}`} className="case" aria-label={`${c.name}, ${plural(c.count, "figure")}`}>
       <CaseFrame
         color={c.color}
         label={c.name}
         right={`${c.count}${currency && c.total ? `, ${money(currency, c.total)}` : ""}`}
-        view={many ? "many" : "few"}
-        rows={many ? 4 : 2}
+        view={view}
+        rows={rows}
+        scene={c.scene}
       >
-        {c.figs.slice(0, many ? 40 : 8).map((f) => (
+        {!c.count && <Ghosts n={4} />}
+        {c.figs.slice(0, most).map((f) => (
           <span key={f.id} className="slot">
             <FigPicture fig={f} small />
             <span className="stand" />

@@ -5,8 +5,11 @@ import { CaseFrame } from "@/components/glass-case";
 import { getViewer } from "@/lib/server/viewer";
 
 const cast = "basil comet pocket pip thistle ember rani volt nova dash kingfisher zib".split(" ");
-const Slot = ({ name }: { name: string }) => (
-  <span className="slot">
+const Slot = ({ name, nth }: { name: string; nth?: number }) => (
+  <span
+    className={`slot hop ${nth === undefined ? "" : "drop"}`}
+    style={{ "--wait": `${900 + (nth ?? 0) * 110}ms` } as React.CSSProperties}
+  >
     <img src={`/figures/${name}.webp`} alt="" className="drawn" />
     <span className="stand" />
   </span>
@@ -41,9 +44,17 @@ export default async function Home() {
             </Link>
           </div>
         </div>
-        <CaseFrame color="yellow" label="Example case" right="12 figures" view="hall" rows={3}>
-          {cast.map((k) => (
-            <Slot key={k} name={k} />
+        <CaseFrame
+          color="yellow"
+          label="Example case"
+          right="12 figures"
+          view="hall"
+          rows={3}
+          scene="city"
+          doors={0}
+        >
+          {cast.map((k, i) => (
+            <Slot key={k} name={k} nth={i} />
           ))}
         </CaseFrame>
       </section>
@@ -63,7 +74,7 @@ export default async function Home() {
           <p className="muted">The table goes. Your figure stays.</p>
         </div>
         <div>
-          <CaseFrame color="lilac" label="Magic" view="trio" rows={1}>
+          <CaseFrame color="lilac" label="Magic" view="trio" rows={1} scene="castle">
             {["thistle", "juniper", "fern"].map((k) => (
               <Slot key={k} name={k} />
             ))}

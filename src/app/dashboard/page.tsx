@@ -40,32 +40,30 @@ export default async function Page() {
             {plural(count, "figure")} in {plural(cases.length, "case")}, {plural(likes, "like")}
           </p>
         </div>
+        {count > 0 && (
+          <section className="spend" aria-label="Spending">
+            <div className="total">{money(me.currency, spent)} spent</div>
+            {paid.length > 0 && (
+              <div className="bar" aria-hidden>
+                {paid.map((c) => (
+                  <div
+                    key={c.id}
+                    className="plate"
+                    title={`${c.name}, ${money(me.currency, c.total!)}`}
+                    style={{ "--c": paint(c.color), flex: `${c.total} 1 0` } as React.CSSProperties}
+                  />
+                ))}
+              </div>
+            )}
+            <p className="muted">
+              {unpriced > 0 ? `${unpriced} without a price. ` : ""}Only you can see this.
+            </p>
+          </section>
+        )}
         {cases.length > 0 && (
           <UploadButton cases={cases.map(({ id, name }) => ({ id, name }))} currency={me.currency} />
         )}
       </div>
-      {count > 0 && (
-        <section className="spend" aria-label="Spending">
-          <div className="total">{money(me.currency, spent)} spent</div>
-          <p className="muted">
-            {unpriced > 0 && `${unpriced} without a price. `}Our little secret: only you can see this.
-          </p>
-          {paid.length > 0 && (
-            <div className="bar overflow-x-auto pt-2">
-              {paid.map((c) => (
-                <div
-                  key={c.id}
-                  className="plate"
-                  title={c.name}
-                  style={{ "--c": paint(c.color), flex: `${c.total} 1 0` } as React.CSSProperties}
-                >
-                  {money(me.currency, c.total!)}
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
-      )}
       <div className="dash">
         <section aria-label="Your cases">
           {!cases.length && (

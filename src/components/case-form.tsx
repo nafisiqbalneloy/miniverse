@@ -1,7 +1,16 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { COLOR_NAME, COLORS, plural, type GlassCase } from "@/lib/model";
+import {
+  COLOR_NAME,
+  COLORS,
+  guessScene,
+  plural,
+  SCENE_NAME,
+  SCENES,
+  type GlassCase,
+  type Scene,
+} from "@/lib/model";
 import { editCase, makeCase, removeCase } from "@/lib/server/actions";
 import { Modal, Sure, useSave } from "./ui";
 
@@ -9,13 +18,17 @@ import { Modal, Sure, useSave } from "./ui";
 export function CaseForm({ c, onClose }: { c?: GlassCase; onClose: () => void }) {
   const router = useRouter();
   const { busy, save } = useSave();
+  const [scene, setScene] = useState<Scene | null>(c?.scene ?? null);
+  const [name, setName] = useState(c?.name ?? "");
+  // until one is picked, the backdrop follows the name
+  const picked = scene ?? guessScene(name);
   return (
     <Modal title={c ? "Change this case" : "Build a new case"} onClose={onClose}>
       <form
         onSubmit={(e) => {
           e.preventDefault();
           const f = new FormData(e.currentTarget);
-          const v = { name: String(f.get("name")), color: String(f.get("color")) };
+          const v = { name: String(f.get("name")), color: String(f.get("color")), scene: picked };
           if (c) save(() => editCase({ ...v, id: c.id, showPrices: f.has("prices") }), onClose);
           else
             save(
@@ -26,7 +39,14 @@ export function CaseForm({ c, onClose }: { c?: GlassCase; onClose: () => void })
       >
         <label>
           Name
-          <input name="name" required maxLength={40} defaultValue={c?.name} placeholder="Harry Potter" />
+          <input
+            name="name"
+            required
+            maxLength={40}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Harry Potter"
+          />
         </label>
         <label>
           Colour
@@ -38,6 +58,15 @@ export function CaseForm({ c, onClose }: { c?: GlassCase; onClose: () => void })
             ))}
           </select>
         </label>
+        <fieldset className="scenes">
+          <legend>Backdrop</legend>
+          {SCENES.map((k) => (
+            <label key={k} className={`s-${k}`}>
+              <input type="radio" name="scene" checked={picked === k} onChange={() => setScene(k)} />
+              <span>{SCENE_NAME[k]}</span>
+            </label>
+          ))}
+        </fieldset>
         {c && (
           <label className="check">
             <input type="checkbox" name="prices" defaultChecked={c.showPrices} /> Let visitors see the prices

@@ -13,14 +13,53 @@
     --org: #f8b98a;
     --wht: #fff;
     --drk: #3b4468;
+    --brick-ink: #2c3558; /* bricks, tags and hearts keep dark letters at night */
+    --bg: #dcebfa;
+    --sky: url("/backdrops/clouds.svg") center 30px / 1400px auto repeat-x;
+    --field: #fff;
+    --edge: #a9bfde;
+    --rule: #c2d5ec;
+    --panel: rgba(255, 255, 255, 0.55);
+    --window: #f6faff;
+    --blue-link: #2f5fae;
+    --bad: #a8322a;
+    --step: rgba(70, 95, 160, 0.28);
+    --glow: 0 18px 34px rgba(70, 95, 160, 0.18);
+    --inside:
+      radial-gradient(ellipse 70% 46% at 50% 0, #fff, rgba(255, 255, 255, 0)),
+      linear-gradient(#f3f8fe, #dfeaf8);
+  }
+  /* night: the room goes dark and every case is lit from inside */
+  [data-theme="night"] {
+    color-scheme: dark;
+    --ink: #eef1ff;
+    --soft: #b3bce2;
+    --wht: #d9e0f6;
+    --bg: #141a36;
+    --sky: url("/backdrops/stars.svg") center 0 / 1400px auto;
+    --field: #232b52;
+    --edge: #4c588f;
+    --rule: #2f3967;
+    --panel: rgba(120, 136, 205, 0.16);
+    --window: #1d2446;
+    --drk: #8d99d2;
+    --blue-link: #a9c6ff;
+    --bad: #ffa79f;
+    --step: rgba(4, 7, 24, 0.55);
+    --glow: 0 0 46px rgba(255, 219, 140, 0.3), 0 20px 34px rgba(4, 7, 24, 0.45);
+    --inside:
+      radial-gradient(ellipse 75% 60% at 50% 0, #fff8e2, rgba(255, 240, 205, 0)),
+      linear-gradient(#f3e6cf, #b9bbdc);
   }
   * {
     box-sizing: border-box;
   }
   body {
     margin: 0;
-    background: #dcebfa;
+    background: var(--sky), var(--bg);
+    background-color: var(--bg);
     color: var(--ink);
+    transition: background-color 0.5s;
     font:
       500 17px/1.5 "Rubik Variable",
       Rubik,
@@ -74,13 +113,13 @@
     --p: 26px;
     position: relative;
     border: 0;
-    background: var(--c, #fff);
+    background: var(--c, var(--wht));
     border-radius: 5px;
     min-height: 46px;
     padding: 0 20px;
     font-weight: 700;
     white-space: nowrap;
-    filter: drop-shadow(0 4px 0 rgba(70, 95, 160, 0.28));
+    filter: drop-shadow(0 4px 0 var(--step));
     box-shadow:
       inset 0 2px 0 rgba(255, 255, 255, 0.45),
       inset 0 -3px 0 rgba(44, 53, 110, 0.09);
@@ -94,7 +133,7 @@
     right: 0;
     top: -7px;
     height: 7px;
-    background: linear-gradient(rgba(255, 255, 255, 0.4) 0 2px, transparent 2px), var(--c, #fff);
+    background: linear-gradient(rgba(255, 255, 255, 0.4) 0 2px, transparent 2px), var(--c, var(--wht));
     -webkit-mask: linear-gradient(90deg, transparent 19%, #000 19% 81%, transparent 81%) 0 0/26px 100% round;
     mask: linear-gradient(90deg, transparent 19%, #000 19% 81%, transparent 81%) 0 0/26px 100% round;
   }
@@ -120,6 +159,7 @@
   .plate {
     position: relative;
     background: var(--c);
+    color: var(--brick-ink);
     height: 34px;
     border-radius: 6px;
     box-shadow:
@@ -141,15 +181,13 @@
     position: relative;
     margin: 0 10px;
     overflow: hidden;
-    background:
-      radial-gradient(ellipse 70% 46% at 50% 0, #fff, rgba(255, 255, 255, 0)),
-      linear-gradient(#f3f8fe, #dfeaf8);
+    background: var(--inside);
     border: solid #fff;
     border-width: 0 3px;
     box-shadow:
       0 0 0 1px rgba(120, 155, 210, 0.35),
       inset 0 14px 18px -12px rgba(70, 95, 160, 0.28),
-      0 18px 34px rgba(70, 95, 160, 0.18);
+      var(--glow);
   }
   .stand {
     position: relative;
@@ -189,7 +227,7 @@
     place-items: center;
     font-size: 22px;
     font-weight: 700;
-    color: var(--soft);
+    color: #56618a;
     margin-bottom: 16px;
   }
   /* the front pane. It stays clear of the figures and slides open when a new one arrives */
@@ -212,17 +250,7 @@
           rgba(255, 255, 255, 0) 16px
         )
         right / 16px 100% no-repeat;
-    transition: transform 0.55s cubic-bezier(0.6, 0, 0.2, 1);
     z-index: 3;
-  }
-  .case.open .shine {
-    transform: translateX(-101%);
-  }
-  button.case {
-    transition: transform 0.2s;
-  }
-  button.case:hover {
-    transform: translateY(-5px);
   }
   @keyframes drop {
     from {
@@ -238,26 +266,29 @@
     }
   }
   .spend {
-    margin-top: 34px;
+    margin-left: auto;
+    min-width: 230px;
   }
   .spend .total {
-    font-size: clamp(30px, 4vw, 42px);
+    font-size: 27px;
     font-weight: 900;
     letter-spacing: -0.02em;
     line-height: 1.1;
   }
+  .spend .muted {
+    font-size: 15px;
+    margin-top: 5px;
+  }
   .bar {
     display: flex;
-    gap: 3px;
-    margin-top: 22px;
+    gap: 2px;
+    margin-top: 14px;
   }
   .bar .plate {
-    min-width: 74px;
-    height: 46px;
-    font-size: 15px;
-    padding: 0 12px;
-    overflow: visible;
-    white-space: nowrap;
+    min-width: 26px;
+    height: 15px;
+    padding: 0;
+    border-radius: 3px;
   }
   .check {
     display: flex;
@@ -280,9 +311,9 @@
   .tools input,
   .tools select {
     height: 46px;
-    border: 2px solid #a9bfde;
+    border: 2px solid var(--edge);
     border-radius: 6px;
-    background: #fff;
+    background: var(--field);
     padding: 0 12px;
   }
   .tools input {
@@ -349,7 +380,7 @@
     color: var(--soft);
   }
   .newcase:hover {
-    background: rgba(255, 255, 255, 0.4);
+    background: var(--panel);
   }
   .feed {
     list-style: none;
@@ -361,7 +392,7 @@
     grid-template-columns: 66px 1fr;
     gap: 14px;
     padding: 14px 0;
-    border-top: 2px solid #c2d5ec;
+    border-top: 2px solid var(--rule);
     align-items: center;
   }
   .feed li img {
@@ -372,6 +403,7 @@
   .like {
     border: 0;
     background: #fff;
+    color: var(--brick-ink);
     border-radius: 20px;
     min-height: 36px;
     padding: 0 14px;
@@ -419,7 +451,7 @@
     padding: 30px;
     width: min(560px, 94vw);
     color: var(--ink);
-    background: #f6faff;
+    background: var(--window);
     box-shadow: 0 30px 80px rgba(44, 53, 88, 0.4);
   }
   dialog::backdrop {
@@ -459,10 +491,10 @@
     width: 100%;
     height: 48px;
     margin-top: 5px;
-    border: 2px solid #a9bfde;
+    border: 2px solid var(--edge);
     border-radius: 6px;
     padding: 0 12px;
-    background: #fff;
+    background: var(--field);
     font-weight: 500;
   }
   @media (prefers-reduced-motion: reduce) {
@@ -479,15 +511,21 @@
     grid-template-columns: repeat(var(--n), minmax(0, 1fr));
     grid-auto-rows: var(--th);
     min-height: calc(var(--th) * var(--rows));
-    /* a clear shelf with a bright front edge and a soft shadow under it */
-    background: repeating-linear-gradient(
-      rgba(70, 95, 160, 0.13) 0,
-      rgba(70, 95, 160, 0) 16px calc(var(--th) - 10px),
-      #fff 0 calc(var(--th) - 8px),
-      rgba(168, 197, 235, 0.75) 0 calc(var(--th) - 1px),
-      rgba(120, 155, 210, 0.7) 0 var(--th)
-    );
     padding: 0 16px;
+  }
+  .shelves {
+    background:
+      repeating-linear-gradient(
+        rgba(44, 53, 110, 0.16) 0,
+        rgba(44, 53, 110, 0) 16px calc(var(--th) - 10px),
+        #fff 0 calc(var(--th) - 8px),
+        rgb(176, 203, 238) 0 calc(var(--th) - 1px),
+        rgb(136, 168, 218) 0 var(--th)
+      ),
+      var(--scene, none) center 0 / auto calc(var(--th) - 8px);
+    background-size:
+      auto,
+      auto var(--th);
   }
   .slot {
     position: relative;
@@ -548,7 +586,7 @@
     border: 0;
     cursor: pointer;
     z-index: 4;
-    color: var(--ink);
+    color: var(--brick-ink);
   }
   button.heart {
     min-height: 30px;
@@ -571,6 +609,7 @@
     height: 25px;
     padding: 0 9px;
     border-radius: 4px;
+    color: var(--brick-ink);
     background: #fff6d6;
     box-shadow: 0 1px 0 rgba(44, 53, 88, 0.25);
     font-size: 14px;
@@ -580,8 +619,8 @@
     white-space: nowrap;
   }
   .tag.none {
-    background: rgba(255, 255, 255, 0.65);
-    color: var(--soft);
+    background: rgba(255, 255, 255, 0.92);
+    color: #56618a;
     font-weight: 500;
   }
   .near {
@@ -607,6 +646,11 @@
     --th: 66px;
     --room: 24px;
   }
+  .mid {
+    --n: 5;
+    --th: 88px;
+    --room: 28px;
+  }
   .hall {
     --n: 4;
     --th: 158px;
@@ -618,6 +662,7 @@
     --room: 46px;
   }
   .whole .stand,
+  .mid .stand,
   .many .stand {
     height: 5px;
     width: 62%;
@@ -636,8 +681,8 @@
   }
   .drop img {
     animation:
-      drop 0.5s 0.45s cubic-bezier(0.4, 0, 0.8, 0.6) backwards,
-      land 0.3s 0.95s ease-out;
+      drop 0.5s var(--wait, 0.95s) cubic-bezier(0.4, 0, 0.8, 0.6) backwards,
+      land 0.3s calc(var(--wait, 0.95s) + 0.5s) ease-out;
   }
   .site {
     display: flex;
@@ -656,7 +701,7 @@
     display: inline-grid;
     place-items: center;
     text-decoration: none;
-    color: inherit;
+    color: var(--brick-ink);
     cursor: pointer;
     grid-auto-flow: column;
     gap: 8px;
@@ -676,7 +721,7 @@
     padding: 0 6px;
   }
   .link {
-    color: #2f5fae;
+    color: var(--blue-link);
     font-weight: 700;
     text-decoration: underline;
     text-underline-offset: 3px;
@@ -704,12 +749,12 @@
     gap: 16px;
   }
   .box {
-    background: rgba(255, 255, 255, 0.55);
+    background: var(--panel);
     border-radius: 10px;
     padding: 26px;
   }
   .error {
-    color: #a8322a;
+    color: var(--bad);
     font-weight: 700;
   }
   label input:not([type="checkbox"]):not([type="range"]),
@@ -719,10 +764,10 @@
     width: 100%;
     height: 48px;
     margin-top: 5px;
-    border: 2px solid #a9bfde;
+    border: 2px solid var(--edge);
     border-radius: 6px;
     padding: 0 12px;
-    background: #fff;
+    background: var(--field);
     font-weight: 500;
   }
   label textarea {
@@ -746,24 +791,13 @@
     content: "";
     flex: 1;
     height: 2px;
-    background: #c2d5ec;
+    background: var(--rule);
   }
   .hero svg.title {
     width: 100%;
     display: block;
   }
   @media (max-width: 900px) {
-    .site.in {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-    .site.in .logo {
-      grid-column: 1 / -1;
-      justify-self: start;
-    }
-    .site.in .b:not(.logo) {
-      padding: 0 4px;
-    }
     .tools select {
       width: 100%;
     }
@@ -782,15 +816,52 @@
       padding: 22px 16px 70px;
     }
     .site {
-      gap: 16px 8px;
-      margin-bottom: 36px;
+      margin-bottom: 32px;
     }
-    .site .b {
-      padding: 0 11px;
+    .site .items:not(.dock) .b {
+      padding: 0 13px;
       font-size: 15px;
     }
-    .site .logo {
-      font-size: 17px;
+    .docked {
+      padding-bottom: calc(130px + env(safe-area-inset-bottom));
+    }
+    .site .dock {
+      position: fixed;
+      z-index: 6;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      padding: 14px 10px calc(10px + env(safe-area-inset-bottom));
+      background: var(--window);
+      box-shadow: 0 -6px 24px rgba(20, 27, 56, 0.16);
+    }
+    .dock .b {
+      grid-auto-flow: row;
+      gap: 1px;
+      padding: 6px 0 5px;
+      min-height: 56px;
+      font-size: 13px;
+    }
+    .dock .b[aria-current="page"] {
+      --c: var(--yel);
+    }
+    .dock svg {
+      display: block;
+    }
+    .dock .count {
+      position: absolute;
+      top: -4px;
+      right: 12px;
+    }
+    .spend {
+      margin-left: 0;
+      width: 100%;
+    }
+    .ghost:nth-child(n + 7) {
+      display: none;
     }
     .near {
       --n: 3;
@@ -823,7 +894,7 @@
     max-width: 90vw;
     overflow: hidden;
     text-overflow: ellipsis;
-    background: var(--ink);
+    background: #2c3558;
     color: #fff;
     border-radius: 5px;
     padding: 5px 11px;
@@ -867,5 +938,350 @@
   }
   p {
     text-wrap: pretty;
+  }
+  .s-city {
+    --scene: url("/backdrops/city.svg");
+  }
+  [data-theme="night"] .s-city {
+    --scene: url("/backdrops/city-night.svg");
+  }
+  .s-midnight {
+    --scene: url("/backdrops/midnight.svg");
+  }
+  [data-theme="night"] .s-midnight {
+    --scene: url("/backdrops/midnight-night.svg");
+  }
+  .s-castle {
+    --scene: url("/backdrops/castle.svg");
+  }
+  [data-theme="night"] .s-castle {
+    --scene: url("/backdrops/castle-night.svg");
+  }
+  .s-space {
+    --scene: url("/backdrops/space.svg");
+  }
+  [data-theme="night"] .s-space {
+    --scene: url("/backdrops/space-night.svg");
+  }
+  .s-forest {
+    --scene: url("/backdrops/forest.svg");
+  }
+  [data-theme="night"] .s-forest {
+    --scene: url("/backdrops/forest-night.svg");
+  }
+  .s-desert {
+    --scene: url("/backdrops/desert.svg");
+  }
+  [data-theme="night"] .s-desert {
+    --scene: url("/backdrops/desert-night.svg");
+  }
+
+  .s-midnight,
+  .s-space {
+    --drk: #8d99d2;
+  }
+  .s-midnight .ghost img,
+  .s-space .ghost img,
+  [data-theme="night"] .glass:not(.s-plain) .ghost img {
+    filter: brightness(0) invert(1);
+  }
+  .ghost img {
+    filter: brightness(0);
+    opacity: 0.13;
+  }
+  .ghost .stand {
+    opacity: 0.25;
+  }
+  /* the lights of the cases flicker on when the room goes dark */
+  [data-lights] .glass {
+    animation: lamp 0.9s linear;
+  }
+  @keyframes lamp {
+    0%,
+    18%,
+    34% {
+      filter: brightness(0.35);
+    }
+    10%,
+    26%,
+    100% {
+      filter: none;
+    }
+  }
+  /* two glass doors that slide into the walls */
+  .doors {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    pointer-events: none;
+  }
+  .doors i {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 50%;
+    border-right: 3px solid #fff;
+    background: linear-gradient(
+      115deg,
+      rgba(233, 243, 255, 0.5),
+      rgba(255, 255, 255, 0.78) 45%,
+      rgba(214, 229, 250, 0.55)
+    );
+    backdrop-filter: blur(4px);
+    transform: translateX(-102%);
+    animation: door-left 0.95s 0.3s cubic-bezier(0.7, 0, 0.2, 1) backwards;
+  }
+  .doors i + i {
+    left: 50%;
+    border: 0;
+    border-left: 3px solid #fff;
+    transform: translateX(102%);
+    animation-name: door-right;
+  }
+  .doors i::after {
+    content: "";
+    position: absolute;
+    top: calc(50% - 26px);
+    right: 12px;
+    width: 9px;
+    height: 52px;
+    border-radius: 5px;
+    background: var(--c);
+    box-shadow: 0 2px 5px rgba(44, 53, 88, 0.3);
+  }
+  .doors i + i::after {
+    right: auto;
+    left: 12px;
+  }
+  @keyframes door-left {
+    from {
+      transform: none;
+    }
+  }
+  @keyframes door-right {
+    from {
+      transform: none;
+    }
+  }
+  /* moving figures around */
+  .arranging .slot {
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+  }
+  .arranging .pic {
+    pointer-events: none;
+  }
+  .arranging .slot img {
+    animation: wiggle 0.5s ease-in-out infinite alternate;
+  }
+  .arranging .slot:nth-child(2n) img {
+    animation-delay: -0.35s;
+  }
+  .arranging .held img {
+    animation: none;
+    transform: translateY(-14px) scale(1.12);
+  }
+  .arranging .held .stand {
+    background: var(--yel);
+  }
+  @keyframes wiggle {
+    from {
+      transform: rotate(-1.6deg);
+    }
+    to {
+      transform: rotate(1.6deg);
+    }
+  }
+  .confetti {
+    position: absolute;
+    left: 50%;
+    bottom: 60px;
+    z-index: 4;
+    pointer-events: none;
+  }
+  .confetti i {
+    position: absolute;
+    width: 12px;
+    height: 8px;
+    margin: -4px -6px;
+    border-radius: 2px;
+    background: var(--c);
+    box-shadow: inset 0 -2px 0 rgba(44, 53, 110, 0.16);
+    opacity: 0;
+    animation: burst 1.3s 1.45s cubic-bezier(0.15, 0.7, 0.4, 1);
+  }
+  @keyframes burst {
+    0% {
+      opacity: 1;
+      transform: none;
+    }
+    60% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translate(var(--x), calc(var(--y) + 60px)) rotate(var(--r));
+    }
+  }
+  .pop svg {
+    animation: pop 0.45s cubic-bezier(0.3, 1.8, 0.5, 1);
+  }
+  @keyframes pop {
+    0% {
+      transform: scale(0.4);
+    }
+    45% {
+      transform: scale(1.7) rotate(-12deg);
+    }
+  }
+  /* the headline is built when the page opens */
+  .brick {
+    animation: build 0.42s cubic-bezier(0.4, 0, 0.7, 1) backwards;
+  }
+  @keyframes build {
+    from {
+      transform: translateY(-140px);
+      opacity: 0;
+    }
+  }
+  .hop:hover img {
+    transform: translateY(-9px) rotate(-3deg);
+  }
+  .items {
+    display: flex;
+    gap: 12px;
+  }
+  .site svg {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .theme {
+    padding: 0 12px;
+  }
+  @media (min-width: 901px) {
+    .dock svg {
+      display: none;
+    }
+  }
+  /* choosing a backdrop */
+  .scenes {
+    border: 0;
+    padding: 0;
+    margin: 18px 0 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
+    gap: 10px;
+  }
+  .scenes legend {
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .scenes label {
+    position: relative;
+    margin: 0;
+    height: 74px;
+    border-radius: 7px;
+    overflow: hidden;
+    cursor: pointer;
+    background: var(--scene, var(--inside)) center / auto 100%;
+    box-shadow: 0 0 0 2px var(--edge);
+    display: flex;
+    align-items: flex-end;
+  }
+  .scenes label:has(:checked) {
+    box-shadow: 0 0 0 4px var(--blue-link);
+  }
+  .scenes label:has(:focus-visible) {
+    outline: 4px solid var(--ink);
+    outline-offset: 5px;
+  }
+  .scenes input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+  }
+  .scenes span {
+    width: 100%;
+    padding: 1px 8px;
+    font-size: 14px;
+    color: var(--brick-ink);
+    background: rgba(255, 255, 255, 0.86);
+  }
+  /* cropping */
+  .pair.tall > figure > div {
+    height: 300px;
+    padding: 8px;
+  }
+  .pair.tall img {
+    max-height: 284px;
+  }
+  .pair .crop {
+    position: relative;
+    display: inline-block;
+    height: auto;
+    border-radius: 4px;
+    overflow: hidden;
+    touch-action: none;
+    cursor: crosshair;
+    line-height: 0;
+    user-select: none;
+  }
+  .cropbox {
+    position: absolute;
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 999px rgba(20, 27, 56, 0.55);
+    cursor: move;
+  }
+  .cropbox i {
+    position: absolute;
+    width: 30px;
+    height: 30px;
+    margin: -15px;
+  }
+  .cropbox i::after {
+    content: "";
+    position: absolute;
+    inset: 9px;
+    border-radius: 3px;
+    background: var(--yel);
+    box-shadow: 0 0 0 2px #2c3558;
+  }
+  .cropbox .lt {
+    left: 0;
+    top: 0;
+    cursor: nwse-resize;
+  }
+  .cropbox .rt {
+    right: 0;
+    top: 0;
+    cursor: nesw-resize;
+  }
+  .cropbox .lb {
+    left: 0;
+    bottom: 0;
+    cursor: nesw-resize;
+  }
+  .cropbox .rb {
+    right: 0;
+    bottom: 0;
+    cursor: nwse-resize;
+  }
+  @media (max-width: 480px) {
+    .pair.tall > figure > div {
+      height: 230px;
+    }
+    .pair.tall img {
+      max-height: 214px;
+    }
   }
 }

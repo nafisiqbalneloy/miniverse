@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { cookies } from "next/headers";
 import "@fontsource-variable/rubik";
 import { Toaster } from "sonner";
 import { Nav } from "@/components/nav";
@@ -15,15 +16,16 @@ export const metadata: Metadata = {
   applicationName: SITE_NAME,
   openGraph: { type: "website", siteName: SITE_NAME, title, description: SITE_DESCRIPTION },
 };
-export const viewport: Viewport = { themeColor: "#dcebfa" };
+export const viewport: Viewport = { themeColor: "#dcebfa", viewportFit: "cover" };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const me = await getViewer();
+  const theme = (await cookies()).get("theme")?.value === "night" ? "night" : "day";
   return (
-    <html lang="en">
+    <html lang="en" data-theme={theme}>
       <body>
-        <div className="wrap">
-          <Nav loggedIn={!!me} requests={me ? await countRequests(me) : 0} />
+        <div className={`wrap ${me ? "docked" : ""}`}>
+          <Nav loggedIn={!!me} requests={me ? await countRequests(me) : 0} theme={theme} />
           <main>{children}</main>
         </div>
         <Toaster position="top-center" />

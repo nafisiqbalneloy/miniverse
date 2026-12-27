@@ -1,6 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useOptimistic, useTransition } from "react";
+import { useOptimistic, useState, useTransition } from "react";
 import { toast } from "sonner";
 import type { Fig } from "@/lib/model";
 import { setLike } from "@/lib/server/actions";
@@ -18,18 +18,20 @@ export function Like({
 }) {
   const router = useRouter();
   const [, start] = useTransition();
+  const [pop, setPop] = useState(false);
   const [on, flip] = useOptimistic(fig.liked);
   const likes = fig.likes + Number(on) - Number(fig.liked);
   return (
     <button
       type="button"
-      className={className}
+      className={`${className} ${pop && on ? "pop" : ""}`}
       aria-pressed={on}
       aria-label={`Like ${fig.name}, ${likes} so far`}
       onClick={() =>
         loggedIn
           ? start(async () => {
               flip(!on);
+              setPop(!on);
               const r = await setLike(fig.id, !on).catch(() => null);
               if (!r?.ok) toast.error(r?.error ?? "That was not saved. Try again.");
             })
