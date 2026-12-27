@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { AuthScreen } from "@/components/screens/auth";
-import { getViewer } from "@/lib/server/world";
+import { AuthForm } from "@/components/auth-form";
+import { hasGoogle } from "@/lib/server/auth";
+import { getViewer } from "@/lib/server/viewer";
 
 export const metadata: Metadata = { title: "Log in" };
-export default async function Page() {
+export default async function Page({ searchParams }: PageProps<"/login">) {
   if (await getViewer()) redirect("/dashboard");
-  return <AuthScreen mode="login" />;
+  const { error } = await searchParams;
+  return <AuthForm google={hasGoogle()} problem={typeof error === "string" ? error : undefined} />;
 }

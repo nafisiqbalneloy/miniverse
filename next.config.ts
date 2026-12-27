@@ -3,6 +3,16 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   // photos travel through server actions; the add form shrinks them first
   experimental: { serverActions: { bodySizeLimit: "2mb" } },
+  // addresses from the first version of the site
+  async redirects() {
+    return [
+      { source: "/collection/:path*", destination: "/dashboard", permanent: false },
+      { source: "/series", destination: "/dashboard", permanent: false },
+      { source: "/scenes/:path*", destination: "/dashboard", permanent: false },
+      { source: "/swap/:path*", destination: "/dashboard", permanent: false },
+      { source: "/street", destination: "/explore", permanent: false },
+    ];
+  },
   async headers() {
     return [
       {

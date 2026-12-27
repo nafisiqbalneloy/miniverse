@@ -1,41 +1,32 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/rubik";
-import "@fontsource-variable/pixelify-sans";
 import { Toaster } from "sonner";
-import { ThemeProvider } from "@/components/theme-provider";
+import { Nav } from "@/components/nav";
+import { countRequests } from "@/lib/server/data";
+import { getViewer } from "@/lib/server/viewer";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
+const title = "MiniVerse: glass cases for your minifigures";
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: {
-    default: "MiniVerse: a home for your minifigure collection",
-    template: "%s · MiniVerse",
-  },
+  title: { default: title, template: "%s | MiniVerse" },
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
-  openGraph: {
-    type: "website",
-    siteName: SITE_NAME,
-    title: "MiniVerse: a home for your minifigure collection",
-    description: SITE_DESCRIPTION,
-  },
-  twitter: { card: "summary_large_image" },
+  openGraph: { type: "website", siteName: SITE_NAME, title, description: SITE_DESCRIPTION },
 };
+export const viewport: Viewport = { themeColor: "#dcebfa" };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const me = await getViewer();
   return (
-    <html lang="en" suppressHydrationWarning className="h-full antialiased">
-      <body className="min-h-full flex flex-col">
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="dark"
-          storageKey="miniverse-theme"
-          enableSystem={false}
-        >
-          {children}
-          <Toaster position="top-center" />
-        </ThemeProvider>
+    <html lang="en">
+      <body>
+        <div className="wrap">
+          <Nav loggedIn={!!me} requests={me ? await countRequests(me) : 0} />
+          <main>{children}</main>
+        </div>
+        <Toaster position="top-center" />
       </body>
     </html>
   );
