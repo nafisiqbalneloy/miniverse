@@ -6,7 +6,7 @@
 
 **Glass cases for your minifigures.**
 
-[**Open the live site**](https://miniverse-amber.vercel.app)
+[**Open the live site**](https://miniverse-cases.vercel.app)
 
 <img src="docs/screenshots/landing.webp" alt="The front page with a glass case full of figures" width="100%" />
 
@@ -46,7 +46,7 @@ Open http://localhost:3000. Other commands: `npm test`, `npm run lint`, `npm run
 1. In the [Google Cloud console](https://console.cloud.google.com/), make a project and set up the consent screen as an **External** app.
 2. Create an OAuth client of type **Web application**.
 3. Under **Authorized redirect URIs**, add both:
-   - `https://miniverse-amber.vercel.app/api/auth/callback/google`
+   - `https://miniverse-cases.vercel.app/api/auth/callback/google`
    - `http://localhost:3000/api/auth/callback/google`
 4. In Vercel, open the project's environment variables and add `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. Add `ADMIN_EMAILS` with your own email to read reports at `/reports`.
 5. Deploy again. Publish the consent screen when you want people outside your test list to log in.

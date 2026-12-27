@@ -1,9 +1,8 @@
-/** Public address of the site. Set NEXT_PUBLIC_SITE_URL in Vercel to your real domain. */
+/** Where people find the site. Change this when the address changes. */
+export const LIVE_URL = "https://miniverse-cases.vercel.app";
+/** The address this copy runs on. NEXT_PUBLIC_SITE_URL wins when it is set. */
 export const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL ??
-  (process.env.VERCEL_PROJECT_PRODUCTION_URL
-    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-    : "http://localhost:3000")
+  process.env.NEXT_PUBLIC_SITE_URL ?? (process.env.VERCEL_ENV ? LIVE_URL : "http://localhost:3000")
 ).replace(/\/$/, "");
 
 export const SITE_NAME = "MiniVerse";

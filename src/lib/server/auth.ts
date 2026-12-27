@@ -2,7 +2,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { betterAuth } from "better-auth";
 import { nextCookies } from "better-auth/next-js";
-import { SITE_URL } from "@/lib/site";
+import { LIVE_URL, SITE_URL } from "@/lib/site";
 import { pool } from "./db";
 
 function secret() {
@@ -29,7 +29,7 @@ export const hasGoogle = () => !!(process.env.GOOGLE_CLIENT_ID && process.env.GO
 function make() {
   return betterAuth({
     baseURL: base,
-    trustedOrigins: [...hosts, SITE_URL],
+    trustedOrigins: [...hosts, SITE_URL, LIVE_URL],
     secret: secret(),
     database: pool(),
     emailAndPassword: { enabled: true, minPasswordLength: 8, maxPasswordLength: 72 },

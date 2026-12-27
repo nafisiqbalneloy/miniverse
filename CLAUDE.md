@@ -3,7 +3,7 @@
 A minifigure collection tracker. Public, deployable, multi-user. Owner is a beginner with GitHub and dev tools: explain every command simply, run things yourself where possible (start the dev server, check pages in the browser), and make small clear git commits per feature.
 
 ## Stack (free tiers only)
-Next.js App Router, TypeScript, Tailwind, Better Auth (email + password, Google when its keys are set), Neon Postgres (data and photos, Singapore), Vercel (project `miniverse`, team `neelfish`, functions in sin1). Tests: vitest. Never commit secrets; `.env.example` is tracked, `.env.local` is not. Live: https://miniverse-amber.vercel.app. A push to `main` deploys.
+Next.js App Router, TypeScript, Tailwind, Better Auth (email + password, Google when its keys are set), Neon Postgres (data and photos, Singapore), Vercel (project `miniverse`, team `neelfish`, functions in sin1). Tests: vitest. Never commit secrets; `.env.example` is tracked, `.env.local` is not. Live: https://miniverse-cases.vercel.app. A push to `main` deploys.
 
 ## The idea (owner's redesign, December 2026; replaces the street, lamps, scenes and swaps)
 Like Letterboxd for minifigures: upload a photo, it goes into your own glass case. Everyone can look, members can like and add friends. Price tags under figures, total spending on the dashboard.
