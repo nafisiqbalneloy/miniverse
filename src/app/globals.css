@@ -136,19 +136,20 @@
   .plate.base::before {
     display: none;
   }
+  /* clear acrylic: light falls from the top, only the edges of the panes catch it */
   .glass {
     position: relative;
     margin: 0 10px;
-    padding: 0 14px;
     overflow: hidden;
     background:
-      radial-gradient(ellipse 80% 60% at 50% 0, #fff, transparent), linear-gradient(#eef5fd, #cfdff2);
-    border: solid rgba(255, 255, 255, 0.85);
-    border-width: 0 5px;
+      radial-gradient(ellipse 70% 46% at 50% 0, #fff, rgba(255, 255, 255, 0)),
+      linear-gradient(#f3f8fe, #dfeaf8);
+    border: solid #fff;
+    border-width: 0 3px;
     box-shadow:
-      inset 9px 0 0 rgba(143, 184, 232, 0.28),
-      inset -9px 0 0 rgba(143, 184, 232, 0.28),
-      0 18px 34px rgba(70, 95, 160, 0.2);
+      0 0 0 1px rgba(120, 155, 210, 0.35),
+      inset 0 14px 18px -12px rgba(70, 95, 160, 0.28),
+      0 18px 34px rgba(70, 95, 160, 0.18);
   }
   .stand {
     position: relative;
@@ -191,20 +192,26 @@
     color: var(--soft);
     margin-bottom: 16px;
   }
+  /* the front pane. It stays clear of the figures and slides open when a new one arrives */
   .shine {
     position: absolute;
     inset: 0;
     pointer-events: none;
-    background: linear-gradient(
-      112deg,
-      transparent 18%,
-      rgba(255, 255, 255, 0.24) 18% 27%,
-      transparent 27% 30%,
-      rgba(255, 255, 255, 0.18) 30% 33%,
-      transparent 33% 74%,
-      rgba(255, 255, 255, 0.14) 74% 79%,
-      transparent 79%
-    );
+    background:
+      linear-gradient(
+          90deg,
+          rgba(150, 183, 228, 0.35),
+          rgba(255, 255, 255, 0.75) 3px,
+          rgba(255, 255, 255, 0) 16px
+        )
+        left / 16px 100% no-repeat,
+      linear-gradient(
+          270deg,
+          rgba(150, 183, 228, 0.35),
+          rgba(255, 255, 255, 0.75) 3px,
+          rgba(255, 255, 255, 0) 16px
+        )
+        right / 16px 100% no-repeat;
     transition: transform 0.55s cubic-bezier(0.6, 0, 0.2, 1);
     z-index: 3;
   }
@@ -216,9 +223,6 @@
   }
   button.case:hover {
     transform: translateY(-5px);
-  }
-  button.case:hover .shine {
-    transform: translateX(9%);
   }
   @keyframes drop {
     from {
@@ -475,12 +479,15 @@
     grid-template-columns: repeat(var(--n), minmax(0, 1fr));
     grid-auto-rows: var(--th);
     min-height: calc(var(--th) * var(--rows));
+    /* a clear shelf with a bright front edge and a soft shadow under it */
     background: repeating-linear-gradient(
-      transparent 0 calc(var(--th) - 11px),
-      #fff 0 calc(var(--th) - 9px),
-      #bcd1ec 0 var(--th)
+      rgba(70, 95, 160, 0.13) 0,
+      rgba(70, 95, 160, 0) 16px calc(var(--th) - 10px),
+      #fff 0 calc(var(--th) - 8px),
+      rgba(168, 197, 235, 0.75) 0 calc(var(--th) - 1px),
+      rgba(120, 155, 210, 0.7) 0 var(--th)
     );
-    padding: 0;
+    padding: 0 16px;
   }
   .slot {
     position: relative;
@@ -684,9 +691,6 @@
   }
   a.case:hover {
     transform: translateY(-5px);
-  }
-  a.case:hover .shine {
-    transform: translateX(9%);
   }
   .dash {
     display: grid;
