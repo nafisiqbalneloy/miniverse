@@ -33,6 +33,12 @@ export function FigPicture({ fig, small, alt = "" }: { fig: Fig; small?: boolean
     />
   );
 }
+/** The name on the plate a figure stands on. */
+export const FigName = ({ children }: { children: string }) => (
+  <span className="name">
+    <span>{children}</span>
+  </span>
+);
 /** The case itself: a studded top, glass, shelves and a base. `view` picks the size of the shelves. */
 export function CaseFrame({
   color,
@@ -109,6 +115,7 @@ export function CaseCard({ c, currency }: { c: GlassCase; currency?: string }) {
           <span key={f.id} className="slot">
             <FigPicture fig={f} small />
             <span className="stand" />
+            {view === "few" && <FigName>{f.name}</FigName>}
           </span>
         ))}
       </CaseFrame>

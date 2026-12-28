@@ -1,12 +1,14 @@
 "use client";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { CLOSE_UP_LIMIT, money, plural, type Fig, type GlassCase } from "@/lib/model";
 import { openPhoto } from "@/lib/photo";
 import { arrangeCase, editFig, removeFig } from "@/lib/server/actions";
 import { CaseForm } from "./case-form";
-import { CaseFrame, FigPicture, Ghosts, Heart } from "./glass-case";
+import { CasePicker, useCaseChoice } from "./case-picker";
+import { CaseFrame, FigName, FigPicture, Ghosts, Heart } from "./glass-case";
 import { Like } from "./like";
 import { ReportButton } from "./person";
 import { PhotoTools, type Ready } from "./photo-tools";
@@ -49,6 +51,8 @@ export function CaseView({
   const [held, setHeld] = useState<string | null>(null);
   const { busy, save } = useSave();
   const [tip, setTip] = useState<{ text: string; x: number; y: number } | null>(null);
+  const router = useRouter();
+  const went = useRef(c.id); // the case the last upload went into
   const busyDialog = useRef(false);
   useEffect(() => {
     busyDialog.current = !!adding || changing || !!openId || !!moved;
@@ -268,6 +272,7 @@ export function CaseView({
                 >
                   <FigPicture fig={f} small={!near} />
                   <span className="stand" />
+                  {near && <FigName>{f.name}</FigName>}
                   {near && prices && (
                     <span className={`tag ${f.wanted || f.price === null ? "none" : ""}`}>
                       {f.wanted
@@ -292,7 +297,8 @@ export function CaseView({
                 >
                   <span className="plus">+</span>
                   <span className="stand" />
-                  {near && <span className="h-8" />}
+                  {near && <span className="name none" />}
+                  {near && prices && <span className="tag invisible" />}
                 </button>
               </div>
             )}
@@ -323,11 +329,16 @@ export function CaseView({
           currency={owner.currency}
           files={adding}
           onSaved={(id, to) => {
+            went.current = to;
             if (to !== c.id) return;
             setFresh(id);
             setRound((n) => n + 1);
           }}
-          onClose={() => setAdding(null)}
+          onClose={() => {
+            setAdding(null);
+            // the last figure went into another case: show it there
+            if (went.current !== c.id) router.push(`/case/${went.current}`);
+          }}
         />
       )}
       {changing && <CaseForm c={c} onClose={() => setChanging(false)} />}
@@ -405,6 +416,7 @@ function EditFig({
   onClose: () => void;
 }) {
   const { busy, save } = useSave();
+  const choose = useCaseChoice(cases);
   const [photo, setPhoto] = useState<HTMLCanvasElement | null>(null);
   const picture = useRef<Ready>(null);
   const onReady = useCallback((r: Ready) => {
@@ -460,7 +472,7 @@ function EditFig({
                 id: fig.id,
                 name: String(f.get("name")),
                 price: readPrice(f.get("price")),
-                caseId: String(f.get("case")),
+                caseId: (await choose(f)).id,
                 wanted: f.has("wanted"),
                 image: photo ? await picture.current?.() : undefined,
               }),
@@ -485,16 +497,7 @@ function EditFig({
               defaultValue={fig.price ?? ""}
             />
           </label>
-          <label>
-            Case
-            <select name="case" defaultValue={fig.caseId}>
-              {cases.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-          </label>
+          <CasePicker cases={cases} value={fig.caseId} />
         </div>
         <label className="check">
           <input type="checkbox" name="wanted" defaultChecked={fig.wanted} /> I don&apos;t have this one yet

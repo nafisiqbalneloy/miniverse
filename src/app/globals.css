@@ -24,6 +24,8 @@
     --blue-link: #2f5fae;
     --bad: #a8322a;
     --step: rgba(70, 95, 160, 0.28);
+    --plate: #38426f;
+    --plate-top: #5d6aa3;
     --glow: 0 18px 34px rgba(70, 95, 160, 0.18);
     --inside:
       radial-gradient(ellipse 70% 46% at 50% 0, #fff, rgba(255, 255, 255, 0)),
@@ -123,7 +125,7 @@
     box-shadow:
       inset 0 2px 0 rgba(255, 255, 255, 0.45),
       inset 0 -3px 0 rgba(44, 53, 110, 0.09);
-    transition: transform 0.32s cubic-bezier(0.3, 1.9, 0.5, 1);
+    transition: transform 0.16s ease-out;
   }
   .b::before,
   .plate::before {
@@ -144,11 +146,7 @@
   }
   @media (hover: hover) {
     .b:not(:disabled):hover {
-      transform: translateY(-4px) rotate(-1.2deg);
-    }
-    .b:not(:disabled):hover::before {
-      top: -11px;
-      height: 11px;
+      transform: translateY(-2px);
     }
   }
   .b:active,
@@ -159,12 +157,12 @@
   }
   /* pressed: it clicks into place and the studs sink in */
   .b:not(:disabled):active {
-    transform: translateY(4px) scale(0.97, 0.95);
+    transform: translateY(3px);
     transition-duration: 0.05s;
   }
   .b:not(:disabled):active::before {
-    top: -2px;
-    height: 2px;
+    top: -4px;
+    height: 4px;
   }
   .b.small {
     min-height: 38px;
@@ -627,6 +625,48 @@
   span.heart svg {
     fill: #d9584d;
   }
+  /* the plate a figure stands on carries its name */
+  .name {
+    flex: none;
+    box-sizing: border-box;
+    width: 94%;
+    height: 27px;
+    padding: 0 7px;
+    border-radius: 0 0 5px 5px;
+    background: var(--plate);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.15;
+    text-align: center;
+    display: grid;
+    place-items: center;
+  }
+  .name > span {
+    max-width: 100%;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+  }
+  .few .name > span {
+    -webkit-line-clamp: 2;
+  }
+  .name.none {
+    visibility: hidden;
+  }
+  .stand:has(+ .name:not(.none)) {
+    width: 94%;
+    height: 5px;
+    background: var(--plate-top);
+    border-radius: 3px 3px 0 0;
+  }
+  .few .name {
+    height: 30px;
+    padding: 0 3px;
+    font-size: 11.5px;
+  }
   .tag {
     flex: none;
     margin-top: 7px;
@@ -650,11 +690,11 @@
   }
   .near {
     --n: 6;
-    --th: 262px;
-    --room: 92px;
+    --th: 284px;
+    --room: 114px;
   }
   .near.plain {
-    --room: 56px;
+    --room: 80px;
   }
   .whole {
     --n: 20;
@@ -663,8 +703,8 @@
   }
   .few {
     --n: 4;
-    --th: 132px;
-    --room: 44px;
+    --th: 158px;
+    --room: 71px;
   }
   .many {
     --n: 10;
@@ -727,6 +767,12 @@
     color: var(--ink);
     text-decoration: none;
   }
+  /* the head sticks out above, so the word is centred on the M instead of on the whole mark */
+  .logo span {
+    position: relative;
+    top: 0.27em;
+    line-height: 1;
+  }
   .mark {
     height: 44px;
     overflow: visible;
@@ -748,33 +794,17 @@
   }
   .logo:hover .noggin,
   .logo:focus-visible .noggin {
-    animation: toss 0.75s cubic-bezier(0.3, 0, 0.4, 1);
+    animation: toss 0.45s ease-in-out;
   }
   @keyframes noggin {
     from {
-      transform: translateY(-60px) rotate(-180deg);
+      transform: translateY(-26px);
       opacity: 0;
-    }
-    65% {
-      transform: none;
-      opacity: 1;
-    }
-    80% {
-      transform: translateY(-4px);
     }
   }
   @keyframes toss {
-    40% {
-      transform: translateY(-13px) rotate(180deg);
-    }
-    75% {
-      transform: rotate(360deg);
-    }
-    88% {
-      transform: translateY(-2px) rotate(360deg);
-    }
-    100% {
-      transform: rotate(360deg);
+    50% {
+      transform: translateY(-5px) rotate(-12deg);
     }
   }
   /* small pictures in buttons */
@@ -786,14 +816,14 @@
     stroke-width: 2.4;
     stroke-linecap: round;
     stroke-linejoin: round;
-    transition: transform 0.35s cubic-bezier(0.3, 1.9, 0.5, 1);
+    transition: transform 0.2s ease-out;
   }
   .b:hover .ic-plus {
-    transform: rotate(180deg);
+    transform: rotate(90deg);
   }
   .b:hover .ic-camera,
   .b:hover .ic-figure {
-    transform: translateY(-3px) rotate(-10deg);
+    transform: translateY(-1px) rotate(-6deg);
   }
   .b:hover .ic-door {
     transform: translateX(4px);
@@ -851,13 +881,13 @@
     margin-bottom: -1px;
   }
   .newcase:hover .b {
-    transform: translateY(-4px) rotate(-1.2deg);
+    transform: translateY(-2px);
   }
   .newcase:hover .ic-plus {
-    transform: rotate(180deg);
+    transform: rotate(90deg);
   }
   .newcase:active .b {
-    transform: translateY(4px) scale(0.97, 0.95);
+    transform: translateY(3px);
   }
   .crew .b {
     display: grid;
@@ -865,17 +895,13 @@
     min-width: 236px;
   }
   .crew:hover .b {
-    transform: translateY(3px);
-  }
-  .crew:hover .b::before {
-    top: -7px;
-    height: 7px;
+    transform: none;
   }
   .crew:active .b {
-    transform: translateY(5px) scale(0.97, 0.95);
+    transform: translateY(3px);
   }
   .crew:hover img {
-    animation: cheer 0.55s calc(var(--i, 0) * 0.09s) infinite alternate cubic-bezier(0.2, 0.7, 0.4, 1);
+    animation: cheer 0.5s calc(var(--i, 0) * 0.08s) ease-in-out;
   }
   .crew img:nth-child(2) {
     --i: 2;
@@ -884,11 +910,8 @@
     --i: 1;
   }
   @keyframes cheer {
-    from {
-      transform: translateY(3px) scale(1.05, 0.95);
-    }
-    to {
-      transform: translateY(-15px) rotate(-3deg);
+    50% {
+      transform: translateY(-8px);
     }
   }
   a.b,
@@ -1070,11 +1093,20 @@
     }
     .near {
       --n: 3;
-      --th: 190px;
-      --room: 84px;
+      --th: 218px;
+      --room: 118px;
     }
     .near.plain {
-      --room: 52px;
+      --room: 86px;
+    }
+    /* narrow shelves: long names take two lines */
+    .near .name {
+      height: 34px;
+      padding: 0 3px;
+      font-size: 12px;
+    }
+    .near .name > span {
+      -webkit-line-clamp: 2;
     }
     .whole {
       --n: 8;

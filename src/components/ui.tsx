@@ -4,6 +4,8 @@ import { toast } from "sonner";
 import type { Result } from "@/lib/model";
 
 /** Runs a server action and shows a message when it fails. */
+/** Thrown inside a save to show its own message. */
+export class NotSaved extends Error {}
 export function useSave() {
   const [busy, start] = useTransition();
   const save = (call: () => Promise<Result>, done?: (r: { id?: string }) => void) =>
@@ -11,8 +13,9 @@ export function useSave() {
       let r: Result;
       try {
         r = await call();
-      } catch {
-        r = { ok: false, error: "That was not saved. Check your connection and try again." };
+      } catch (e) {
+        if (e instanceof NotSaved) r = { ok: false, error: e.message };
+        else r = { ok: false, error: "That was not saved. Check your connection and try again." };
       }
       if (r.ok) done?.(r);
       else toast.error(r.error);

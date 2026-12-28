@@ -4,7 +4,6 @@ import { NewCaseButton } from "@/components/case-form";
 import { CrewLink } from "@/components/crew-link";
 import { CaseCard, FigPicture, paint } from "@/components/glass-case";
 import { Like } from "@/components/like";
-import { UploadButton } from "@/components/upload";
 import { money, plural } from "@/lib/model";
 import { getCases, getNews } from "@/lib/server/data";
 import { mustLogin } from "@/lib/server/viewer";
@@ -60,9 +59,6 @@ export default async function Page() {
               {unpriced > 0 ? `${unpriced} without a price. ` : ""}Only you can see this.
             </p>
           </section>
-        )}
-        {cases.length > 0 && (
-          <UploadButton cases={cases.map(({ id, name }) => ({ id, name }))} currency={me.currency} />
         )}
       </div>
       <div className="dash">

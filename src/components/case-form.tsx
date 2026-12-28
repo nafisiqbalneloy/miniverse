@@ -8,6 +8,7 @@ import {
   plural,
   SCENE_NAME,
   SCENES,
+  SERIES,
   type GlassCase,
   type Scene,
 } from "@/lib/model";
@@ -46,8 +47,15 @@ export function CaseForm({ c, onClose }: { c?: GlassCase; onClose: () => void })
             maxLength={40}
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Harry Potter"
+            placeholder="Pick a series or type your own"
+            list="series"
+            autoComplete="off"
           />
+          <datalist id="series">
+            {SERIES.map((s) => (
+              <option key={s} value={s} />
+            ))}
+          </datalist>
         </label>
         <label>
           Colour

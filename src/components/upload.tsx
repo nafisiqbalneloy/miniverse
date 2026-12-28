@@ -1,9 +1,9 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import { warmUp } from "@/lib/cutout";
 import { openPhoto } from "@/lib/photo";
 import { addFig } from "@/lib/server/actions";
+import { CasePicker, useCaseChoice } from "./case-picker";
 import { Icon } from "./icon";
 import { PhotoTools, type Ready } from "./photo-tools";
 import { Modal, readPrice, useSave } from "./ui";
@@ -27,7 +27,9 @@ interface Props {
 export function UploadDialog({ cases, caseId, currency, files, onSaved, onClose }: Props) {
   const [queue, setQueue] = useState(files ?? []);
   const [at, setAt] = useState(0);
-  const [into, setInto] = useState(caseId ?? cases[0]?.id);
+  const [into, setInto] = useState(caseId);
+  const [built, setBuilt] = useState<CaseChoice[]>([]); // cases made while this window is open
+  const all = [...cases, ...built.filter((b) => !cases.some((c) => c.id === b.id))];
   const pick = useRef<HTMLInputElement>(null);
   const file = queue[at];
   useEffect(() => void warmUp(), []);
@@ -42,14 +44,15 @@ export function UploadDialog({ cases, caseId, currency, files, onSaved, onClose 
         <Review
           key={at}
           file={file}
-          cases={cases}
+          cases={all}
           into={into}
           currency={currency}
           last={at === queue.length - 1}
           onSkip={() => (at < queue.length - 1 ? setAt(at + 1) : onClose())}
           onSaved={(id, to) => {
-            setInto(to);
-            onSaved?.(id, to);
+            setInto(to.id);
+            if (!all.some((c) => c.id === to.id)) setBuilt([...built, to]);
+            onSaved?.(id, to.id);
             if (at < queue.length - 1) setAt(at + 1);
             else onClose();
           }}
@@ -98,7 +101,7 @@ function Review({
   currency: string;
   last: boolean;
   onSkip: () => void;
-  onSaved: (id: string, caseId: string) => void;
+  onSaved: (id: string, to: CaseChoice) => void;
 }) {
   const [photo, setPhoto] = useState<HTMLCanvasElement | null>(null);
   const [bad, setBad] = useState(false);
@@ -107,6 +110,7 @@ function Review({
     picture.current = r;
   }, []);
   const { busy, save } = useSave();
+  const choose = useCaseChoice(cases);
 
   useEffect(() => {
     let here = true;
@@ -136,15 +140,18 @@ function Review({
       onSubmit={(e) => {
         e.preventDefault();
         const f = new FormData(e.currentTarget);
-        const to = String(f.get("case"));
+        let to: CaseChoice;
         save(
-          async () =>
-            addFig({
-              caseId: to,
+          async () => {
+            const image = await picture.current!();
+            to = await choose(f);
+            return addFig({
+              caseId: to.id,
               name: String(f.get("name")),
               price: readPrice(f.get("price")),
-              ...(await picture.current!()),
-            }),
+              ...image,
+            });
+          },
           (r) => onSaved(r.id!, to),
         );
       }}
@@ -159,16 +166,7 @@ function Review({
           Price in {currency}, if you want
           <input name="price" type="number" min="0" max="99999999" step="any" inputMode="decimal" />
         </label>
-        <label>
-          Case
-          <select name="case" defaultValue={into}>
-            {cases.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-        </label>
+        <CasePicker cases={cases} value={into} />
       </div>
       <div className="row mt-7">
         <button className="b [--c:var(--grn)]" disabled={busy}>
@@ -179,30 +177,5 @@ function Review({
         </button>
       </div>
     </form>
-  );
-}
-
-/** The green button on the dashboard. Opens the case when the last photo is in. */
-export function UploadButton(p: Omit<Props, "onClose" | "onSaved" | "files">) {
-  const router = useRouter();
-  const [open, setOpen] = useState(false);
-  const went = useRef("");
-  return (
-    <>
-      <button type="button" className="b [--c:var(--grn)]" onClick={() => setOpen(true)}>
-        <Icon name="camera" />
-        Upload photos
-      </button>
-      {open && (
-        <UploadDialog
-          {...p}
-          onSaved={(_, to) => (went.current = to)}
-          onClose={() => {
-            setOpen(false);
-            if (went.current) router.push(`/case/${went.current}`);
-          }}
-        />
-      )}
-    </>
   );
 }

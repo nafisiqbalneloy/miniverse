@@ -90,3 +90,29 @@ const HINTS: [Scene, RegExp][] = [
 ];
 /** The backdrop that fits a name, for cases whose owner has not picked one. */
 export const guessScene = (name: string): Scene => HINTS.find(([, r]) => r.test(name))?.[0] ?? "plain";
+
+/** Names offered for a new case. People can always type their own. */
+export const SERIES = [
+  "Marvel",
+  "DC",
+  "Star Wars",
+  "Harry Potter",
+  "Ninjago",
+  "City",
+  "Castle",
+  "Space",
+  "Pirates",
+  "Jurassic World",
+  "Lord of the Rings",
+  "Minecraft",
+  "Collectible Minifigures",
+  "Anime",
+  "Football",
+  "Random",
+];
+/** A case built from only a name: the backdrop fits the name and the colour is always the same for it. */
+export const newCase = (name: string) => ({
+  name,
+  scene: guessScene(name),
+  color: COLORS[[...name.toLowerCase()].reduce((n, c) => n + c.charCodeAt(0), 0) % COLORS.length],
+});

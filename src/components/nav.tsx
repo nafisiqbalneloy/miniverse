@@ -30,7 +30,7 @@ export function Nav({ loggedIn, requests, theme }: { loggedIn: boolean; requests
     <nav className="site" aria-label="Main">
       <Link href="/" className={`logo ${path === "/" ? "big" : ""}`}>
         <Logo />
-        miniverse
+        <span>miniverse</span>
       </Link>
       <div className={`items ${loggedIn ? "dock" : ""}`}>
         {items.map(([href, name]) => (
