@@ -30,8 +30,13 @@ export function CaseForm({ c, onClose }: { c?: GlassCase; onClose: () => void })
         onSubmit={(e) => {
           e.preventDefault();
           const f = new FormData(e.currentTarget);
-          const v = { name: String(f.get("name")), color: String(f.get("color")), scene: picked };
-          if (c) save(() => editCase({ ...v, id: c.id, showPrices: f.has("prices") }), onClose);
+          const v = {
+            name: String(f.get("name")),
+            color: String(f.get("color")),
+            scene: picked,
+            showPrices: f.has("prices"),
+          };
+          if (c) save(() => editCase({ ...v, id: c.id }), onClose);
           else
             save(
               () => makeCase(v),
@@ -76,12 +81,10 @@ export function CaseForm({ c, onClose }: { c?: GlassCase; onClose: () => void })
             </label>
           ))}
         </fieldset>
-        {c && (
-          <label className="check">
-            <input type="checkbox" name="prices" defaultChecked={c.showPrices} /> Let visitors see the prices
-            in this case
-          </label>
-        )}
+        <label className="check">
+          <input type="checkbox" name="prices" defaultChecked={c?.showPrices ?? true} /> Everyone can see the
+          prices in this case
+        </label>
         <div className="row mt-7">
           <button className="b [--c:var(--grn)]" disabled={busy}>
             {c ? "Save" : "Build this case"}

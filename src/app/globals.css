@@ -1573,6 +1573,23 @@
     cursor: nwse-resize;
   }
   @media (max-width: 480px) {
+    /* logo, two buttons and the lamp on one line */
+    .site {
+      column-gap: 8px;
+    }
+    .site .items:not(.dock) {
+      gap: 8px;
+    }
+    .site .logo:has(+ .items:not(.dock)) {
+      font-size: 19px;
+      gap: 6px;
+    }
+    .site .logo:has(+ .items:not(.dock)) .mark {
+      height: 38px;
+    }
+    .site .items:not(.dock) .b {
+      padding: 0 10px;
+    }
     .result > div {
       height: 270px;
     }
@@ -1582,6 +1599,18 @@
     }
     .result .fresh img {
       min-height: 200px;
+    }
+  }
+  @media (max-width: 380px) {
+    .site,
+    .site .items:not(.dock) {
+      column-gap: 5px;
+    }
+    .site .items:not(.dock) .b {
+      padding: 0 7px;
+    }
+    .site .theme {
+      padding: 0 8px;
     }
   }
 }

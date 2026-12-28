@@ -19,6 +19,7 @@ const caseFields = z.object({
   name: z.string().trim().min(1).max(40),
   color: z.enum(COLORS),
   scene: z.enum(SCENES),
+  showPrices: z.boolean(),
 });
 const image = z.object({
   photo: z.string().max(1_300_000),
@@ -72,7 +73,7 @@ async function myCase(me: string, id: string) {
     throw new Say("That case is gone. Pick another.");
 }
 
-export async function makeCase(input: { name: string; color: string; scene: string }) {
+export async function makeCase(input: { name: string; color: string; scene: string; showPrices: boolean }) {
   return act(async (me) => {
     const c = caseFields.parse(input);
     const [{ n }] = await rows<{ n: number }>(
@@ -81,8 +82,8 @@ export async function makeCase(input: { name: string; color: string; scene: stri
     );
     if (n >= 60) throw new Say("You have 60 cases already. Take one down first.");
     const [made] = await rows<{ id: string }>(
-      "insert into glass_case (owner_id, name, color, scene) values ($1, $2, $3, $4) returning id",
-      [me.id, c.name, c.color, c.scene],
+      "insert into glass_case (owner_id, name, color, scene, show_prices) values ($1, $2, $3, $4, $5) returning id",
+      [me.id, c.name, c.color, c.scene, c.showPrices],
     );
     return made.id;
   });
@@ -95,7 +96,7 @@ export async function editCase(input: {
   showPrices: boolean;
 }) {
   return act(async (me) => {
-    const c = caseFields.extend({ id: uuid, showPrices: z.boolean() }).parse(input);
+    const c = caseFields.extend({ id: uuid }).parse(input);
     await myCase(me.id, c.id);
     await rows(
       "update glass_case set name = $3, color = $4, show_prices = $5, scene = $6 where id = $1 and owner_id = $2",

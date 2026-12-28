@@ -48,6 +48,7 @@ export interface Person {
   username: string;
   name: string;
   bio: string;
+  currency: Currency;
   figures: number;
   friendship: Friendship;
   isMe: boolean;
@@ -110,9 +111,10 @@ export const SERIES = [
   "Football",
   "Random",
 ];
-/** A case built from only a name: the backdrop fits the name and the colour is always the same for it. */
+/** A case built from only a name: prices are open, the backdrop fits the name and the colour is always the same for it. */
 export const newCase = (name: string) => ({
   name,
+  showPrices: true,
   scene: guessScene(name),
   color: COLORS[[...name.toLowerCase()].reduce((n, c) => n + c.charCodeAt(0), 0) % COLORS.length],
 });

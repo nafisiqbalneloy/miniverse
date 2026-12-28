@@ -9,7 +9,7 @@ export function Collectors({ people }: { people: Collector[] }) {
     <div className="people">
       {people.map((p) => (
         <section key={p.username}>
-          {p.best && <CaseCard c={p.best} />}
+          {p.best && <CaseCard c={p.best} currency={p.currency} />}
           <div className="who">
             <h2 className="min-w-0 truncate !text-[23px]">
               <Link href={`/u/${p.username}`}>{p.name}</Link>

@@ -128,7 +128,7 @@ export async function getCase(viewer: Viewer | null, id: string): Promise<OpenCa
   };
 }
 
-const PERSON = `p.user_id, p.username, p.name, p.bio, (select count(*)::int from fig f where f.owner_id = p.user_id) as figures,
+const PERSON = `p.user_id, p.username, p.name, p.bio, p.currency, (select count(*)::int from fig f where f.owner_id = p.user_id) as figures,
   (select case when fr.accepted then 'friends' when fr.from_id = $1 then 'sent' else 'incoming' end from friend fr
    where (fr.from_id = $1 and fr.to_id = p.user_id) or (fr.to_id = $1 and fr.from_id = p.user_id)) as friendship`;
 interface PersonRow {
@@ -136,6 +136,7 @@ interface PersonRow {
   username: string;
   name: string;
   bio: string;
+  currency: Currency;
   figures: number;
   friendship: Friendship | null;
 }
@@ -145,6 +146,7 @@ const toPerson =
     username: p.username,
     name: p.name,
     bio: p.bio,
+    currency: p.currency,
     figures: p.figures,
     friendship: p.friendship ?? "none",
     isMe: p.user_id === v,

@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { NewCaseButton } from "@/components/case-form";
 import { CrewLink } from "@/components/crew-link";
-import { CaseCard, FigPicture, paint } from "@/components/glass-case";
+import { CaseCard, FigPicture } from "@/components/glass-case";
 import { Like } from "@/components/like";
+import { Spending, spent } from "@/components/spending";
 import { money, plural } from "@/lib/model";
 import { getCases, getNews } from "@/lib/server/data";
 import { mustLogin } from "@/lib/server/viewer";
@@ -28,9 +29,8 @@ export default async function Page() {
     ),
   ]);
   const count = cases.reduce((n, c) => n + c.count, 0);
-  const spent = cases.reduce((n, c) => n + (c.total ?? 0), 0);
   const unpriced = cases.reduce((n, c) => n + c.unpriced, 0);
-  const paid = cases.filter((c) => c.total);
+  const hidden = cases.filter((c) => c.total && !c.showPrices).length;
   return (
     <>
       <div className="head">
@@ -41,24 +41,14 @@ export default async function Page() {
           </p>
         </div>
         {count > 0 && (
-          <section className="spend" aria-label="Spending">
-            <div className="total">{money(me.currency, spent)} spent</div>
-            {paid.length > 0 && (
-              <div className="bar" aria-hidden>
-                {paid.map((c) => (
-                  <div
-                    key={c.id}
-                    className="plate"
-                    title={`${c.name}, ${money(me.currency, c.total!)}`}
-                    style={{ "--c": paint(c.color), flex: `${c.total} 1 0` } as React.CSSProperties}
-                  />
-                ))}
-              </div>
-            )}
-            <p className="muted">
-              {unpriced > 0 ? `${unpriced} without a price. ` : ""}Only you can see this.
-            </p>
-          </section>
+          <Spending cases={cases} currency={me.currency}>
+            {unpriced > 0 && `${unpriced} without a price. `}
+            {!me.isPublic
+              ? "Your collection is closed, so only you can see this."
+              : hidden
+                ? `Others see ${money(me.currency, spent(cases.filter((c) => c.showPrices)))}. Prices are hidden in ${plural(hidden, "case")}, and Change case opens them.`
+                : "Everyone can see this."}
+          </Spending>
         )}
       </div>
       <div className="dash">

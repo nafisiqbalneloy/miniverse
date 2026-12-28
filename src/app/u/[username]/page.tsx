@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CaseCard } from "@/components/glass-case";
 import { BlockButton, FriendButton, ReportButton } from "@/components/person";
+import { Spending, spent } from "@/components/spending";
 import { plural } from "@/lib/model";
 import { getCases, getPerson } from "@/lib/server/data";
 import { getViewer } from "@/lib/server/viewer";
@@ -16,6 +17,8 @@ export default async function Page({ params }: PageProps<"/u/[username]">) {
   const p = await getPerson(me, (await params).username);
   if (!p) notFound();
   const cases = await getCases(me, p.username);
+  // on your own page too, so you see what others see
+  const open = cases.filter((c) => c.showPrices);
   return (
     <>
       <div className="head mb-11">
@@ -26,6 +29,7 @@ export default async function Page({ params }: PageProps<"/u/[username]">) {
           </p>
           {p.bio && <p className="mt-3 max-w-xl wrap-anywhere">{p.bio}</p>}
         </div>
+        {spent(open) > 0 && <Spending cases={open} currency={p.currency} />}
         {p.isMe ? (
           <Link href="/settings" className="b">
             Change profile
@@ -37,7 +41,7 @@ export default async function Page({ params }: PageProps<"/u/[username]">) {
       {cases.length ? (
         <div className="cases">
           {cases.map((c) => (
-            <CaseCard key={c.id} c={c} />
+            <CaseCard key={c.id} c={c} currency={c.showPrices ? p.currency : undefined} />
           ))}
         </div>
       ) : (

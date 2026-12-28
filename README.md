@@ -16,7 +16,7 @@
 
 - **Upload photos.** Choose one or many. The background goes away by itself, in your own browser. It also works on a photo that is already in a case.
 - **Build glass cases.** One for each theme, or one big one. Pick a backdrop such as a city, a castle or space, drag the figures where you want them, and turn on night mode to see the cases glow. Big cases have search and sorting.
-- **Track prices.** Each figure has a price tag. Your dashboard shows what you spent, in total and per case. Only you see the total, and visitors see price tags only if you turn them on for a case.
+- **Track prices.** Each figure has a price tag. Your dashboard and your public page show what you spent, in total and per case. Everyone can see prices and the total, except for cases where you hide them.
 - **Visit others.** Anyone can look at open collections, without an account. Members can like figures and add friends.
 - **Stay in control.** Close your collection, block or report someone, or delete your account.
 
