@@ -411,10 +411,14 @@ function EditFig({
     picture.current = r;
   }, []);
   const pick = useRef<HTMLInputElement>(null);
-  const open = (file: Promise<Blob>) =>
+  const [opening, setOpening] = useState(false); // saving waits, or the new picture would be left out
+  const open = (file: Promise<Blob>) => {
+    setOpening(true);
     void file
       .then(openPhoto)
-      .then(setPhoto, () => toast.error("That photo could not be opened. Use a JPG or PNG."));
+      .then(setPhoto, () => toast.error("That photo could not be opened. Use a JPG or PNG."))
+      .finally(() => setOpening(false));
+  };
   return (
     <Modal title={fig.name} onClose={onClose}>
       {photo ? (
@@ -496,7 +500,7 @@ function EditFig({
           <input type="checkbox" name="wanted" defaultChecked={fig.wanted} /> I don&apos;t have this one yet
         </label>
         <div className="row mt-7">
-          <button className="b [--c:var(--grn)]" disabled={busy}>
+          <button className="b [--c:var(--grn)]" disabled={busy || opening}>
             Save
           </button>
           <button type="button" className="b" onClick={onClose}>

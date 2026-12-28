@@ -66,7 +66,10 @@ async function look(photo: HTMLCanvasElement, at: Area, light: number, flip: boo
 }
 
 /** The figure alone, cropped to its outline. Null when no figure stands out. Throws when the model can't run. */
-export async function removeBackground(photo: HTMLCanvasElement): Promise<HTMLCanvasElement | null> {
+export async function removeBackground(
+  photo: HTMLCanvasElement,
+  signal: AbortSignal,
+): Promise<HTMLCanvasElement | null> {
   const { width: W, height: H } = photo;
   const first = await look(photo, { x: 0, y: 0, w: W, h: H }, 1, false);
   const found = first && findFigure(first);
@@ -92,6 +95,7 @@ export async function removeBackground(photo: HTMLCanvasElement): Promise<HTMLCa
   const small = sheet(SIDE, SIDE);
   const large = sheet(w, h);
   for (const { room, light, flip } of LOOKS) {
+    if (signal.aborted) return null; // the window was closed or another part was picked
     const at = area(room);
     const mask = await look(photo, at, light, flip);
     if (!mask) continue;

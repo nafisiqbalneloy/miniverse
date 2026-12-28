@@ -28,13 +28,11 @@ export function PhotoTools({
   const before = useMemo(() => crop(photo, ALL).toDataURL("image/jpeg", 0.85), [photo]);
   const part = useMemo(() => crop(photo, box), [photo, box]);
   useEffect(() => {
-    let here = true;
-    const p = removeBackground(crop(photo, box, 2000)).catch(() => cutOut(part));
+    const stop = new AbortController();
+    const p = removeBackground(crop(photo, box, 2000), stop.signal).catch(() => cutOut(part));
     job.current = p;
-    p.then((cut) => here && setDone({ of: part, cut }));
-    return () => {
-      here = false;
-    };
+    p.then((cut) => !stop.signal.aborted && setDone({ of: part, cut }));
+    return () => stop.abort();
   }, [photo, box, part]);
   useEffect(
     () =>
@@ -86,7 +84,7 @@ export function PhotoTools({
           Keep the background
         </label>
         {!keep && !working && (
-          <button type="button" className="link" onClick={() => setPicking(!picking)}>
+          <button type="button" className="b small" onClick={() => setPicking(!picking)}>
             {picking ? "Go back" : "Wrong part? Pick the figure"}
           </button>
         )}
