@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { BrickTitle } from "@/components/brick-title";
 import { CaseFrame } from "@/components/glass-case";
+import { Icon } from "@/components/icon";
 import { getViewer } from "@/lib/server/viewer";
 
 const cast = "basil comet pocket pip thistle ember rani volt nova dash kingfisher zib".split(" ");
@@ -37,9 +38,11 @@ export default async function Home() {
           </p>
           <div className="row">
             <Link href={me ? "/dashboard" : "/signup"} className="b [--c:var(--grn)]">
+              <Icon name={me ? "figure" : "plus"} />
               {me ? "Open my cases" : "Start my first case"}
             </Link>
             <Link href="/explore" className="b">
+              <Icon name="eye" />
               Peek at other cases
             </Link>
           </div>

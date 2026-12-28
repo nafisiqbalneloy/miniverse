@@ -4,6 +4,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import type { Friendship } from "@/lib/model";
 import { sendReport, setBlock, setFriend } from "@/lib/server/actions";
+import { Icon } from "./icon";
 import { Modal, Sure, useSave } from "./ui";
 
 export function FriendButton({
@@ -42,6 +43,7 @@ export function FriendButton({
     </button>
   ) : (
     <button type="button" className="b [--c:var(--yel)]" disabled={busy} onClick={go("sent")}>
+      <Icon name="plus" />
       Add friend
     </button>
   );

@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Logo } from "./logo";
 import { ThemeButton, type Theme } from "./theme";
 
 /** Small line pictures, shown in the menu at the bottom of a phone. */
@@ -27,7 +28,8 @@ export function Nav({ loggedIn, requests, theme }: { loggedIn: boolean; requests
       ];
   return (
     <nav className="site" aria-label="Main">
-      <Link href="/" className="b logo [--c:var(--yel)]">
+      <Link href="/" className={`logo ${path === "/" ? "big" : ""}`}>
+        <Logo />
         miniverse
       </Link>
       <div className={`items ${loggedIn ? "dock" : ""}`}>

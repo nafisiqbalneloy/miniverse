@@ -123,7 +123,7 @@
     box-shadow:
       inset 0 2px 0 rgba(255, 255, 255, 0.45),
       inset 0 -3px 0 rgba(44, 53, 110, 0.09);
-    transition: transform 0.12s;
+    transition: transform 0.32s cubic-bezier(0.3, 1.9, 0.5, 1);
   }
   .b::before,
   .plate::before {
@@ -137,14 +137,39 @@
     -webkit-mask: linear-gradient(90deg, transparent 19%, #000 19% 81%, transparent 81%) 0 0/26px 100% round;
     mask: linear-gradient(90deg, transparent 19%, #000 19% 81%, transparent 81%) 0 0/26px 100% round;
   }
-  .b:hover {
-    transform: translateY(-3px);
+  .b::before {
+    transition:
+      top 0.18s,
+      height 0.18s;
+  }
+  @media (hover: hover) {
+    .b:not(:disabled):hover {
+      transform: translateY(-4px) rotate(-1.2deg);
+    }
+    .b:not(:disabled):hover::before {
+      top: -11px;
+      height: 11px;
+    }
   }
   .b:active,
   .b[aria-current="page"],
   .b[aria-pressed="true"] {
     transform: translateY(4px);
     filter: none;
+  }
+  /* pressed: it clicks into place and the studs sink in */
+  .b:not(:disabled):active {
+    transform: translateY(4px) scale(0.97, 0.95);
+    transition-duration: 0.05s;
+  }
+  .b:not(:disabled):active::before {
+    top: -2px;
+    height: 2px;
+  }
+  .b.small {
+    min-height: 38px;
+    padding: 0 14px;
+    font-size: 15px;
   }
   /* glass case */
   .case {
@@ -692,9 +717,179 @@
     margin-bottom: 44px;
   }
   .site .logo {
-    font-weight: 900;
-    font-size: 21px;
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
     margin-right: auto;
+    font-weight: 900;
+    font-size: 25px;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .mark {
+    height: 44px;
+    overflow: visible;
+  }
+  .logo.big {
+    font-size: 38px;
+    gap: 14px;
+  }
+  .logo.big .mark {
+    height: 76px;
+  }
+  /* the figure in the logo tosses its head when you point at it */
+  .noggin {
+    transform-box: fill-box;
+    transform-origin: 50% 60%;
+  }
+  .logo.big .noggin {
+    animation: noggin 0.9s 0.5s cubic-bezier(0.3, 0, 0.4, 1) both;
+  }
+  .logo:hover .noggin,
+  .logo:focus-visible .noggin {
+    animation: toss 0.75s cubic-bezier(0.3, 0, 0.4, 1);
+  }
+  @keyframes noggin {
+    from {
+      transform: translateY(-60px) rotate(-180deg);
+      opacity: 0;
+    }
+    65% {
+      transform: none;
+      opacity: 1;
+    }
+    80% {
+      transform: translateY(-4px);
+    }
+  }
+  @keyframes toss {
+    40% {
+      transform: translateY(-13px) rotate(180deg);
+    }
+    75% {
+      transform: rotate(360deg);
+    }
+    88% {
+      transform: translateY(-2px) rotate(360deg);
+    }
+    100% {
+      transform: rotate(360deg);
+    }
+  }
+  /* small pictures in buttons */
+  .ic {
+    width: 21px;
+    height: 21px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 0.35s cubic-bezier(0.3, 1.9, 0.5, 1);
+  }
+  .b:hover .ic-plus {
+    transform: rotate(180deg);
+  }
+  .b:hover .ic-camera,
+  .b:hover .ic-figure {
+    transform: translateY(-3px) rotate(-10deg);
+  }
+  .b:hover .ic-door {
+    transform: translateX(4px);
+  }
+  .b:hover .ic-eye {
+    animation: blink 0.45s;
+  }
+  .b:hover .ic-search,
+  .crew:hover .ic-search {
+    animation: look 0.7s;
+  }
+  @keyframes blink {
+    50% {
+      transform: scaleY(0.1);
+    }
+  }
+  @keyframes look {
+    25% {
+      transform: translate(-3px, -3px);
+    }
+    50% {
+      transform: translate(3px, -3px) rotate(15deg);
+    }
+    75% {
+      transform: translate(3px, 2px);
+    }
+  }
+  /* tiny bricks that fly off a pressed button */
+  .bit {
+    position: fixed;
+    z-index: 50;
+    width: 11px;
+    height: 9px;
+    border-radius: 2px;
+    pointer-events: none;
+    box-shadow:
+      inset 0 -2px 0 rgba(44, 53, 110, 0.2),
+      inset 0 2px 0 rgba(255, 255, 255, 0.45);
+  }
+  /* figures standing on a button */
+  .crew {
+    display: inline-block;
+    margin-top: 20px;
+    text-decoration: none;
+  }
+  .crew > span:first-child {
+    display: flex;
+    justify-content: space-evenly;
+    align-items: flex-end;
+    padding: 0 6px;
+    height: 104px;
+  }
+  .crew img {
+    height: 92px;
+    margin-bottom: -1px;
+  }
+  .newcase:hover .b {
+    transform: translateY(-4px) rotate(-1.2deg);
+  }
+  .newcase:hover .ic-plus {
+    transform: rotate(180deg);
+  }
+  .newcase:active .b {
+    transform: translateY(4px) scale(0.97, 0.95);
+  }
+  .crew .b {
+    display: grid;
+    justify-content: center;
+    min-width: 236px;
+  }
+  .crew:hover .b {
+    transform: translateY(3px);
+  }
+  .crew:hover .b::before {
+    top: -7px;
+    height: 7px;
+  }
+  .crew:active .b {
+    transform: translateY(5px) scale(0.97, 0.95);
+  }
+  .crew:hover img {
+    animation: cheer 0.55s calc(var(--i, 0) * 0.09s) infinite alternate cubic-bezier(0.2, 0.7, 0.4, 1);
+  }
+  .crew img:nth-child(2) {
+    --i: 2;
+  }
+  .crew img:nth-child(3) {
+    --i: 1;
+  }
+  @keyframes cheer {
+    from {
+      transform: translateY(3px) scale(1.05, 0.95);
+    }
+    to {
+      transform: translateY(-15px) rotate(-3deg);
+    }
   }
   a.b,
   .b {
@@ -719,6 +914,10 @@
     min-width: 22px;
     line-height: 22px;
     padding: 0 6px;
+  }
+  .link:hover {
+    text-decoration-thickness: 3px;
+    text-decoration-color: var(--yel);
   }
   .link {
     color: var(--blue-link);
@@ -817,6 +1016,12 @@
     }
     .site {
       margin-bottom: 32px;
+    }
+    .logo.big {
+      font-size: 32px;
+    }
+    .logo.big .mark {
+      height: 62px;
     }
     .site .items:not(.dock) .b {
       padding: 0 13px;
@@ -1153,7 +1358,8 @@
     display: flex;
     gap: 12px;
   }
-  .site svg {
+  .items svg,
+  .theme svg {
     width: 24px;
     height: 24px;
     fill: none;

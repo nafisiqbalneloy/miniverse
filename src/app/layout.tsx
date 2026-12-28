@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { cookies } from "next/headers";
 import "@fontsource-variable/rubik";
 import { Toaster } from "sonner";
+import { BrickBurst } from "@/components/brick-burst";
 import { Nav } from "@/components/nav";
 import { countRequests } from "@/lib/server/data";
 import { getViewer } from "@/lib/server/viewer";
@@ -28,6 +29,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           <Nav loggedIn={!!me} requests={me ? await countRequests(me) : 0} theme={theme} />
           <main>{children}</main>
         </div>
+        <BrickBurst />
         <Toaster position="top-center" />
       </body>
     </html>

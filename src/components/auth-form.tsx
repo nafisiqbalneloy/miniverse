@@ -1,4 +1,5 @@
 "use client";
+import { Icon } from "./icon";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -114,12 +115,13 @@ export function AuthForm({
           </button>
         </form>
       </div>
-      <p className="mt-6">
-        {signup ? "Been here before?  " : "First visit?  "}
-        <Link href={signup ? "/login" : "/signup"} className="link">
+      <div className="row mt-7">
+        {signup ? "Been here before?" : "First visit?"}
+        <Link href={signup ? "/login" : "/signup"} className="b small [--c:var(--yel)]">
+          <Icon name={signup ? "door" : "figure"} />
           {signup ? "Log in" : "Create an account"}
         </Link>
-      </p>
+      </div>
     </div>
   );
 }

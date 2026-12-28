@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { NewCaseButton } from "@/components/case-form";
+import { CrewLink } from "@/components/crew-link";
 import { CaseCard, FigPicture, paint } from "@/components/glass-case";
 import { Like } from "@/components/like";
 import { UploadButton } from "@/components/upload";
@@ -99,12 +100,12 @@ export default async function Page() {
               ))}
             </ul>
           ) : (
-            <p className="muted mt-3">
-              All quiet for now. Add some friends and their new figures turn up here.{" "}
-              <Link href="/explore" className="link">
-                Find collectors
-              </Link>
-            </p>
+            <>
+              <p className="muted mt-3">
+                All quiet for now. Add some friends and their new figures turn up here.
+              </p>
+              <CrewLink href="/explore">Find collectors</CrewLink>
+            </>
           )}
         </aside>
       </div>

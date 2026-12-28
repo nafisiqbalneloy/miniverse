@@ -10,6 +10,8 @@ Like Letterboxd for minifigures: upload a photo, it goes into your own glass cas
 - Look: soft brick colours, studded brick buttons, clear glass cases. Day is pale blue with brick clouds; night (cookie `theme`) is dark and the cases glow. Colours are variables in `src/app/globals.css`, in the components layer, so Tailwind utilities win. Bricks and tags keep dark letters at night (`--brick-ink`). No stripes or glare over the figures.
 - Each case has a backdrop (`scene`), guessed from its name until the owner picks one. They are our own drawings from `scripts/draw-backdrops.py`; no real logos, buildings or characters.
 - Motion: glass doors slide open on a case, a new figure drops in with brick confetti, likes pop, the headline builds itself. All of it stops with "reduce motion".
+- Logo: the yellow M with a blue head (`src/components/logo.tsx`, same shape as `src/app/icon.svg`, `favicon.ico` and `apple-icon.png`). Large on the landing page, small elsewhere.
+- Brick buttons lift, sink their studs when pressed and throw tiny bricks (`brick-burst.tsx`). Icons in buttons (`icon.tsx`) each move their own way. Actions are bricks (`b`, `b small`); plain `link` is only for names inside a sentence.
 - On phones the menu sits at the bottom. Owners arrange figures by dragging (`position`), The background of a photo goes away by itself on upload (`photo-tools.tsx`); picking the figure with a box is only a fallback. The owner did not understand cropping, so keep it automatic.
 - Example figures are our own characters in classic yellow (`public/figures/`). Never copy LEGO's figure shape, logos or real characters, and never add shop or catalogue pictures.
 - Owner dislikes generic "AI" design. After changing code run `npm run format`.

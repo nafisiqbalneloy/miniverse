@@ -1,3 +1,4 @@
+import { Icon } from "@/components/icon";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Collectors } from "@/components/collectors";
@@ -29,6 +30,7 @@ export default async function Page() {
       <div className="head">
         <h1>Friends</h1>
         <Link href="/explore" className="b [--c:var(--yel)]">
+          <Icon name="search" />
           Find collectors
         </Link>
       </div>

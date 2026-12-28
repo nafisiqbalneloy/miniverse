@@ -1,3 +1,4 @@
+import { Icon } from "@/components/icon";
 import type { Metadata } from "next";
 import { Collectors } from "@/components/collectors";
 import { explore } from "@/lib/server/data";
@@ -19,7 +20,10 @@ export default async function Page({ searchParams }: PageProps<"/explore">) {
           aria-label="Find a collector"
           placeholder="Name or username"
         />
-        <button className="b [--c:var(--yel)]">Search</button>
+        <button className="b [--c:var(--yel)]">
+          <Icon name="search" />
+          Search
+        </button>
       </form>
       {people.length ? (
         <Collectors people={people} />

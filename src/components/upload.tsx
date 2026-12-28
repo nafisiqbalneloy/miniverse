@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { warmUp } from "@/lib/cutout";
 import { openPhoto } from "@/lib/photo";
 import { addFig } from "@/lib/server/actions";
+import { Icon } from "./icon";
 import { PhotoTools, type Ready } from "./photo-tools";
 import { Modal, readPrice, useSave } from "./ui";
 
@@ -69,6 +70,7 @@ export function UploadDialog({ cases, caseId, currency, files, onSaved, onClose 
           />
           <div className="row">
             <button type="button" className="b [--c:var(--grn)]" onClick={() => pick.current?.click()}>
+              <Icon name="camera" />
               Choose photos
             </button>
             <button type="button" className="b" onClick={onClose}>
@@ -188,6 +190,7 @@ export function UploadButton(p: Omit<Props, "onClose" | "onSaved" | "files">) {
   return (
     <>
       <button type="button" className="b [--c:var(--grn)]" onClick={() => setOpen(true)}>
+        <Icon name="camera" />
         Upload photos
       </button>
       {open && (

@@ -12,6 +12,7 @@ import {
   type Scene,
 } from "@/lib/model";
 import { editCase, makeCase, removeCase } from "@/lib/server/actions";
+import { Icon } from "./icon";
 import { Modal, Sure, useSave } from "./ui";
 
 /** Makes a new case, or changes one when `c` is given. */
@@ -104,7 +105,10 @@ export function NewCaseButton() {
   return (
     <>
       <button type="button" className="newcase w-full" onClick={() => setOpen(true)}>
-        Build a new case
+        <span className="b [--c:var(--grn)]">
+          <Icon name="plus" />
+          Build a new case
+        </span>
       </button>
       {open && <CaseForm onClose={() => setOpen(false)} />}
     </>

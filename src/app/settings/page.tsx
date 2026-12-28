@@ -24,7 +24,7 @@ export default async function Page({ searchParams }: PageProps<"/settings">) {
       )}
       {me.isAdmin && (
         <p className="mt-5">
-          <Link href="/reports" className="link">
+          <Link href="/reports" className="b small">
             Reports from members
           </Link>
         </p>
